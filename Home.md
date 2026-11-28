@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/markwragg/PowerShell-Bylaw/main/bylaw-logo.png" align="right" width="100">
-
 # Bylaw
+
+<img src="https://raw.githubusercontent.com/markwragg/PowerShell-Bylaw/main/bylaw-logo.png" align="right" width="100">
 
 Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles it into Azure Policy definition JSON: in the [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code) format, or as plain definitions for other tools.
 
