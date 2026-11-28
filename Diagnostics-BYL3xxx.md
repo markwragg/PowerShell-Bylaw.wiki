@@ -128,7 +128,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Invalid Version** (error)
 
-A definition's version is major.minor.patch, optionally with -preview, so tools and initiative members can compare versions.
+A definition's version is major.minor.patch, optionally with -preview or -deprecated, so tools and initiative members can compare versions.
 
 **To fix it:** Use a version such as '1.0.0' or '2.1.0-preview'.
 

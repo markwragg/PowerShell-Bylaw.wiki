@@ -7,7 +7,8 @@ compliant state. Use it instead of Effect.
 ## SYNTAX
 
 ```
-AuditIfNotExists [[-Body] <ScriptBlock>] [-Type <String>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <String>] [-Effect <Object>] [<CommonParameters>]
+AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <String>] [-Effect <Object>] [<CommonParameters>
+]
 ```
 
 ## USED IN
@@ -17,7 +18,7 @@ Policy
 
 ### Example 1
 ```powershell
-AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
+AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
     Require 'The antimalware extension is installed' {
         Field publisher | Must -Be 'Microsoft.Azure.Security'
         Field type | Must -Be 'IaaSAntimalware'
@@ -33,17 +34,18 @@ Require blocks that describe the related resource's compliant state.
 ```yaml
 Type: ScriptBlock
 Required: false
-Position: 1
+Position: 2
 Accept pipeline input: false
 ```
 
 ### -Type
-The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'.
+The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An
+object, so a block written without a type can be told apart from the type (BYL1038).
 
 ```yaml
-Type: String
+Type: Object
 Required: false
-Position: named
+Position: 1
 Accept pipeline input: false
 ```
 

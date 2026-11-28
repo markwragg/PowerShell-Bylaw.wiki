@@ -2,18 +2,20 @@
 
 ## SYNOPSIS
 Scopes the policy to a resource type and sets the alias resolution context.
-Resource * means no type condition.
+Resource * means no type condition. The block is optional.
 
 ## SYNTAX
 
 ```
-Resource [-Type] <String> [-Body] <ScriptBlock> [<CommonParameters>]
+Resource [-Type] <String> [[-Body] <ScriptBlock>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 Resource emits a type condition, and short field names inside it are resolved against
 that type's aliases. With Resource *, the policy applies to every resource type, and fields
-are reserved fields such as location or tags, or full aliases.
+are reserved fields such as location or tags, or full aliases. Without a block, every
+resource of the type is selected, as with AuditIfNotExists and DeployIfNotExists, whose
+conditions are in their own block.
 
 ## USED IN
 Policy
@@ -38,6 +40,11 @@ Resource * {
 }
 ```
 
+### Example 3
+```powershell
+Resource 'Microsoft.KeyVault/vaults'
+```
+
 ## PARAMETERS
 
 ### -Type
@@ -51,11 +58,11 @@ Accept pipeline input: false
 ```
 
 ### -Body
-When and Require blocks.
+Optional: without it, every resource of the type is selected (ADR-0002).
 
 ```yaml
 Type: ScriptBlock
-Required: true
+Required: false
 Position: 2
 Accept pipeline input: false
 ```

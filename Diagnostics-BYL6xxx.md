@@ -1,0 +1,94 @@
+# BYL6xxx: Conversion
+
+Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw.ps1 files. Every converted file is compiled and compared with its input before it is written, so a definition that can't be converted exactly is reported, not written.
+
+| Code | Severity | Meaning |
+|---|---|---|
+| [BYL6001](#byl6001) | Error | Input isn't a policy definition |
+| [BYL6002](#byl6002) | Error | Definition can't be converted |
+| [BYL6003](#byl6003) | Error | Conversion failed |
+| [BYL6004](#byl6004) | Error | Converted file isn't equivalent |
+| [BYL6005](#byl6005) | Warning | Converted with raw conditions |
+| [BYL6006](#byl6006) | Warning | Output file already exists |
+| [BYL6007](#byl6007) | Warning | Type or alias not in the alias snapshot |
+| [BYL6008](#byl6008) | Warning | Definition named after its file |
+
+## BYL6001
+
+**Input isn't a policy definition** (error)
+
+The input isn't valid JSON, or isn't a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline.
+
+**To fix it:** Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC's .jsonc files.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6002
+
+**Definition can't be converted** (error)
+
+The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that the language can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version (ADR-0016), a deployment parameter passed as a Key Vault reference, an evaluation delay given as an expression, and an IfNotExists effect whose related type is the evaluated type but whose name isn't the resource's own (BYL3090). The message says which.
+
+**To fix it:** Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6003
+
+**Conversion failed** (error)
+
+ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn't compile. That's a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.
+
+**To fix it:** Report it with the definition, if you can share it. The message has the error, or the first compile errors.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6004
+
+**Converted file isn't equivalent** (error)
+
+The converted file compiles, but its output couldn't be proven to mean the same as the input, so it wasn't written. The comparison never reports equivalence wrongly, but it can fail to prove it, for example when two conditions are related in a way it treats as independent (ADR-0041). The message gives the first differences.
+
+**To fix it:** Check the differences in the message. If they are real, report them as a ConvertTo-Bylaw bug; if not, write the policy by hand.
+
+See [ADR-0041](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0041-semantic-comparison.md).
+
+## BYL6005
+
+**Converted with raw conditions** (warning)
+
+Some conditions have no form in the language, so they are written as raw JSON with Condition (ADR-0040). The file is still proven equivalent to its input.
+
+**To fix it:** Check the Condition statements. Replace them with the language's own statements where it can express them, which gives you its missing-field handling and checks.
+
+See [ADR-0040](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0040-raw-conditions.md).
+
+## BYL6006
+
+**Output file already exists** (warning)
+
+A .bylaw.ps1 file with the definition's name is already in the output folder, so it was left as it is, in case it has been edited.
+
+**To fix it:** Use -Force to replace it, or convert into another folder.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6007
+
+**Type or alias not in the alias snapshot** (warning)
+
+The definition uses a resource type or alias that isn't in the alias snapshot: its own type, a related type, or a field, including one in a Condition. Those fields are written as full aliases, with -AllowUnknownAlias where Field takes it, and the file builds only with Build-Bylaw -AllowUnknownAlias. The bundled snapshot has a few types; Update-BylawAliasCache gets every one.
+
+**To fix it:** Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.
+
+See [ADR-0008](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0008-bundled-alias-snapshot.md).
+
+## BYL6008
+
+**Definition named after its file** (warning)
+
+The definition has no name, as when a file holds only the properties object, so it is named after its file: the part of the file name before the first dot. The name is the definition's identity in Azure and its output file name, so renaming it later creates a new definition.
+
+**To fix it:** Check the name in the converted file's Policy line, and change it there if it isn't the one you deploy the definition with.
+
+See [ADR-0010](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0010-definition-name-stability.md).

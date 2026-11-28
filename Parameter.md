@@ -6,8 +6,8 @@ Declares a policy parameter.
 ## SYNTAX
 
 ```
-Parameter [-Name] <Object> [[-Options] <Object>] [-Type <String>] [-AllowedValues <Object[]>] [-Default <Object>] [-DisplayName <String>] [-Description <String>] [-JsonName <String>] [-Metadata 
-<IDictionary>] [<CommonParameters>]
+Parameter [-Name] <Object> [[-Options] <Object>] [-Type <String>] [-AllowedValues <Object[]>] [-Default <Object>] [-DisplayName <String>] [-Description <String>] [-JsonName <String>] [-Metadata <IDict
+ionary>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -7,8 +7,8 @@ in the compliant state. Use it instead of Effect.
 ## SYNTAX
 
 ```
-DeployIfNotExists [[-Body] <ScriptBlock>] [-Type <String>] [-Role <String[]>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <String>] [-Effect <Object>] 
-[<CommonParameters>]
+DeployIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Role <String[]>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <String>] [-Effect <Object>]
+ [<CommonParameters>]
 ```
 
 ## USED IN
@@ -18,7 +18,7 @@ Policy
 
 ### Example 1
 ```powershell
-DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {
+DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {
     Require 'The antimalware extension is installed' {
         Field publisher | Must -Be 'Microsoft.Azure.Security'
     }
@@ -36,17 +36,18 @@ Require blocks that describe the related resource's compliant state, and the Dep
 ```yaml
 Type: ScriptBlock
 Required: false
-Position: 1
+Position: 2
 Accept pipeline input: false
 ```
 
 ### -Type
-The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'.
+The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An
+object, so a block written without a type can be told apart from the type (BYL1038).
 
 ```yaml
-Type: String
+Type: Object
 Required: false
-Position: named
+Position: 1
 Accept pipeline input: false
 ```
 

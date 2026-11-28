@@ -2,6 +2,7 @@
 
 **Commands**
 * [[Build-Bylaw]]
+* [[ConvertTo-Bylaw]]
 * [[Update-BylawAliasCache]]
 * [[Update-BylawRoleCache]]
 
@@ -15,6 +16,7 @@
 * [[Append]]
 * [[Arm]]
 * [[AuditIfNotExists]]
+* [[Condition]]
 * [[Count]]
 * [[Current]]
 * [[DefinitionGroup]]
@@ -45,3 +47,4 @@
 * [[BYL3xxx: Validation|Diagnostics-BYL3xxx]]
 * [[BYL4xxx: Output|Diagnostics-BYL4xxx]]
 * [[BYL5xxx: Build and settings|Diagnostics-BYL5xxx]]
+* [[BYL6xxx: Conversion|Diagnostics-BYL6xxx]]

@@ -7,6 +7,8 @@ Append
 Arm
 AuditIfNotExists
 Build-Bylaw
+Condition
+ConvertTo-Bylaw
 Count
 Current
 DefinitionGroup
@@ -19,6 +21,7 @@ Diagnostics-BYL2xxx
 Diagnostics-BYL3xxx
 Diagnostics-BYL4xxx
 Diagnostics-BYL5xxx
+Diagnostics-BYL6xxx
 Each
 Effect
 Element

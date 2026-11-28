@@ -6,8 +6,8 @@ Asserts the compliant state of the piped field. Exactly one operator per Must.
 ## SYNTAX
 
 ```
-Must [[-InputObject] <Object>] [[-Be] <Object>] [[-BeIn] <Object[]>] [[-BeLike] <Object>] [[-Match] <Object>] [[-MatchCase] <Object>] [[-ContainText] <Object>] [[-ContainKey] <Object>] [-Exist] 
-[[-BeGreaterThan] <Object>] [[-BeGreaterOrEqual] <Object>] [[-BeLessThan] <Object>] [[-BeLessOrEqual] <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
+Must [[-InputObject] <Object>] [[-Be] <Object>] [[-BeIn] <Object[]>] [[-BeLike] <Object>] [[-Match] <Object>] [[-MatchCase] <Object>] [[-ContainText] <Object>] [[-ContainKey] <Object>] [-Exist] [[-BeG
+reaterThan] <Object>] [[-BeGreaterOrEqual] <Object>] [[-BeLessThan] <Object>] [[-BeLessOrEqual] <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
 ```
 
 ## USED IN
