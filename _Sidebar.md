@@ -2,12 +2,12 @@
 
 **Commands**
 * [[Build-Bylaw]]
-* [[Initiative]]
-* [[Policy]]
 * [[Update-BylawAliasCache]]
 * [[Update-BylawRoleCache]]
 
 **Keywords**
+* [[Policy]]
+* [[Initiative]]
 * [[Add]]
 * [[AddOrReplace]]
 * [[AllOf]]
