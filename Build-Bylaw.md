@@ -1,0 +1,282 @@
+# Build-Bylaw
+
+## SYNOPSIS
+Compiles *.bylaw.ps1 files to Azure Policy definition files.
+
+## SYNTAX
+
+```
+Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>]
+ [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-Settings <String>] [-AliasCachePath <String>]
+ [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+## DESCRIPTION
+Finds *.bylaw.ps1 files under -Path (recursively), compiles each one in a fresh runspace,
+and writes one file per policy to -OutputPath, mirroring the source folder structure.
+Initiatives are written the same way, to -InitiativeOutputPath (ADR-0035).
+
+Every file is compiled and every error is reported before the build fails.
+If anything
+fails, no files are written.
+
+Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
+permissions.
+Don't build files you don't trust.
+
+## EXAMPLES
+
+### EXAMPLE 1
+```
+Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
+```
+
+### EXAMPLE 2
+```
+Build-Bylaw -Path ./policies/storage.bylaw.ps1 -PassThru | Select-Object Name, Json
+```
+
+### EXAMPLE 3
+```
+Build-Bylaw -Path ./policies -OutputPath ./out -Format PlainJson
+```
+
+### EXAMPLE 4
+```
+Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions
+```
+
+## PARAMETERS
+
+### -Path
+Source files or folders.
+Defaults to the current folder.
+
+```yaml
+Type: String[]
+Parameter Sets: (All)
+Aliases: FullName
+
+Required: False
+Position: 1
+Default value: .
+Accept pipeline input: True (ByPropertyName, ByValue)
+Accept wildcard characters: False
+```
+
+### -OutputPath
+Output folder.
+Required unless -PassThru is used.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: 2
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -InitiativeOutputPath
+Folder for initiatives.
+Defaults to initiativeOutputPath in bylaw.json, then to -OutputPath.
+For EPAC, use its policySetDefinitions folder (ADR-0035).
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -DefinitionScope
+The scope the build's policies are deployed at, such as
+/providers/Microsoft.Management/managementGroups/contoso.
+Plain JSON initiatives need it to
+give their members from the build a full policyDefinitionId (ADR-0035).
+Defaults to
+definitionScope in bylaw.json.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Format
+Output format:
+  Epac (the default) writes EPAC policy definition files (ADR-0011, ADR-0023).
+  PlainJson writes { name, properties } definitions, as Azure publishes built-in ones,
+  for New-AzPolicyDefinition, the Azure CLI, Bicep or Terraform (ADR-0027).
+The policy is
+  emitted as written: a literal effect stays literal and nothing is generated.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: Epac
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -PassThru
+Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
+OutputFile, Json, Warnings.
+Without -OutputPath, compiles in memory and writes nothing.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Settings
+Path to a bylaw.json settings file.
+By default, the nearest bylaw.json at or above -Path
+is used, up to the repository root.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AliasCachePath
+Alias snapshot to resolve and validate aliases against, instead of the default.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RoleCachePath
+Role map to resolve Modify -Role names against, instead of the default.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AllowUnknownAlias
+Reports unknown aliases as warnings instead of errors, for the whole build.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -ThrottleLimit
+How many files to compile at once, each in its own fresh runspace.
+Defaults to the number
+of processors, at most 16.
+Use 1 to compile one file at a time.
+Output is the same either way.
+
+```yaml
+Type: Int32
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: 0
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -WhatIf
+Shows what would happen if the cmdlet runs.
+The cmdlet is not run.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases: wi
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Confirm
+Prompts you for confirmation before running the cmdlet.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases: cf
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+
+### CommonParameters
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable.
+For more information, see about_CommonParameters (http://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+## OUTPUTS
+
+### Bylaw.BuildResult
+## NOTES
+
+## RELATED LINKS
