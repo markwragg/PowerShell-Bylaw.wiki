@@ -51,7 +51,7 @@ The reference pages are generated from Bylaw's source on every release, so they 
 | | |
 |---|---|
 | **Commands** | [[Build-Bylaw]] compiles policy files. [[Update-BylawAliasCache]] and [[Update-BylawRoleCache]] refresh the alias snapshot and the role map from Azure. |
-| **Keywords** | [[Policy]] and [[Initiative]] are top level keywords that declare definitions. There is page for each keyword used inside a `Policy` or `Initiative`, with its parameters, examples and where it can be used. Start with [[Resource]], [[Require]], [[Field]] and [[Must]]. The sidebar lists them all. |
+| **Keywords** | A page for each keyword you write in a `.bylaw.ps1` file, with its parameters, examples and where it can be used. [[Policy]] and [[Initiative]] are the outer blocks; inside them, start with [[Resource]], [[Require]], [[Field]] and [[Must]]. The sidebar lists them all. |
 | **Diagnostics** | Every error and warning the build can report, what it means and how to fix it: [[Diagnostics]]. |
 
 ## Guides
