@@ -28,10 +28,9 @@ The top level of a .bylaw.ps1 file
 Initiative 'tagging-baseline' {
     Properties @{ DisplayName = 'Tagging baseline'; Category = 'Tags'; Version = '1.0.0' }
     Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
-```
-
-PolicyDefinition 'tags-require-mandatory-tags' -Parameters @{ effect = Param Effect }
+    PolicyDefinition 'tags-require-mandatory-tags' -Parameters @{ effect = Param Effect }
 }
+```
 
 ## PARAMETERS
 
