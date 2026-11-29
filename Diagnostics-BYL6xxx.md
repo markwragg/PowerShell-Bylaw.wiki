@@ -12,6 +12,7 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6006](#byl6006) | Warning | Output file already exists |
 | [BYL6007](#byl6007) | Warning | Type or alias not in the alias snapshot |
 | [BYL6008](#byl6008) | Warning | Definition named after its file |
+| [BYL6009](#byl6009) | Warning | The converted file compiles with a warning |
 
 ## BYL6001
 
@@ -92,3 +93,13 @@ The definition has no name, as when a file holds only the properties object, so 
 **To fix it:** Check the name in the converted file's Policy line, and change it there if it isn't the one you deploy the definition with.
 
 See [ADR-0010](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0010-definition-name-stability.md).
+
+## BYL6009
+
+**The converted file compiles with a warning** (warning)
+
+The converted file compiles, and is proven equivalent to its input, but Build-Bylaw will warn about it: the definition does something Bylaw advises against, such as a location check under Mode All (BYL3040), or a DeployIfNotExists on its own resource type without the resource's name (BYL3090). The message gives the warning's own code and the line in the converted file.
+
+**To fix it:** Look up the code the message names, and decide whether to change the definition. The conversion itself is correct.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
