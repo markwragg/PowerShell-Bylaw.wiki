@@ -627,7 +627,7 @@ Azure only supports DenyAction's cascade behavior in policies with Mode = 'Index
 
 **To fix it:** Add Mode = 'Indexed' to Properties, or remove -CascadeBehavior.
 
-See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL3074
 
@@ -637,7 +637,7 @@ Azure's denyAction never applies to some resource types: policy assignments, den
 
 **To fix it:** Scope the policy to the resources you want to protect.
 
-See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL3075
 

@@ -445,7 +445,7 @@ Azure's denyAction effect can only block delete requests today.
 
 **To fix it:** Use DenyAction Delete.
 
-See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL1034
 
@@ -455,7 +455,7 @@ DenyAction's -CascadeBehavior says whether deleting a parent, such as a resource
 
 **To fix it:** Use -CascadeBehavior Deny or Allow.
 
-See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL1035
 
@@ -465,7 +465,7 @@ Manual's -DefaultState is the compliance state before anyone attests. Azure acce
 
 **To fix it:** Use -DefaultState Unknown, Compliant or NonCompliant.
 
-See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL1036
 
