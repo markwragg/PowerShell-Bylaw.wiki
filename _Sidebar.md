@@ -27,6 +27,7 @@
 * [[Effect]]
 * [[Element]]
 * [[Field]]
+* [[KeyVaultSecret]]
 * [[Manual]]
 * [[Modify]]
 * [[Must]]

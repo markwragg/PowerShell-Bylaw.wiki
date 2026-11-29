@@ -46,7 +46,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3063](#byl3063) | Error | Remove on something other than a tag |
 | [BYL3064](#byl3064) | Error | Field Modify can't change |
 | [BYL3065](#byl3065) | Error | identity.type on an unsupported type |
-| [BYL3066](#byl3066) | Error | Modify on array elements |
+| [BYL3066](#byl3066) | Error | Modify on nested array elements |
 | [BYL3067](#byl3067) | Error | Field changed twice |
 | [BYL3068](#byl3068) | Error | Unsupported function in -Condition |
 | [BYL3069](#byl3069) | Warning | Tag modified with Mode All |
@@ -55,15 +55,17 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3072](#byl3072) | Error | Effect parameter allows an effect the policy can't use |
 | [BYL3073](#byl3073) | Error | -CascadeBehavior needs Mode Indexed |
 | [BYL3074](#byl3074) | Warning | DenyAction on a type it never applies to |
+| [BYL3075](#byl3075) | Warning | Modify on array elements is in preview |
 | [BYL3080](#byl3080) | Error | [*] in the middle of an Append path |
 | [BYL3081](#byl3081) | Error | Field added twice |
 | [BYL3082](#byl3082) | Warning | Tag added with Append |
 | [BYL3083](#byl3083) | Warning | Appended field not checked |
-| [BYL3090](#byl3090) | Error | IfNotExists on the resource itself needs its name |
+| [BYL3090](#byl3090) | Warning | IfNotExists on the resource itself needs its name |
 | [BYL3091](#byl3091) | Warning | AuditIfNotExists on the resource itself |
 | [BYL3092](#byl3092) | Warning | Option ignored for a child resource |
 | [BYL3093](#byl3093) | Error | Value passed to a template parameter that doesn't exist |
 | [BYL3094](#byl3094) | Error | Required template parameter not passed |
+| [BYL3095](#byl3095) | Error | -EvaluationDelay parameter with values Azure doesn't accept |
 | [BYL3100](#byl3100) | Error | Count compared with something other than a whole number |
 | [BYL3101](#byl3101) | Error | Count -Value with a parameter that isn't an Array |
 | [BYL3110](#byl3110) | Error | Reference ID used twice |
@@ -536,11 +538,11 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3066
 
-**Modify on array elements** (error)
+**Modify on nested array elements** (error)
 
-Azure doesn't document modifying array elements through a [*] alias.
+Learn documents Modify on one array level, x[*] or x[*].property, not on arrays inside array elements.
 
-**To fix it:** Modify the whole array alias, with the complete value.
+**To fix it:** Modify the outer array's elements, or the whole array alias with the complete value.
 
 See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0024-modify-effect.md).
 
@@ -637,6 +639,16 @@ Azure's denyAction never applies to some resource types: policy assignments, den
 
 See [ADR-0028](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0028-denyaction-and-manual.md).
 
+## BYL3075
+
+**Modify on array elements is in preview** (warning)
+
+Learn documents Modify's add and addOrReplace on array elements, x[*] and x[*].property, as in preview. Add on x[*] adds a member; AddOrReplace on x[*] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.
+
+**To fix it:** Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].
+
+See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0024-modify-effect.md).
+
 ## BYL3080
 
 **[*] in the middle of an Append path** (error)
@@ -687,9 +699,9 @@ See [ADR-0029](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3090
 
-**IfNotExists on the resource itself needs its name** (error)
+**IfNotExists on the resource itself needs its name** (warning)
 
-When -Type is the Resource type, the effect checks the resource being evaluated, so -Name must be that resource's own name.
+When -Type is the Resource type, Learn requires -Name to be the evaluated resource's own name. Azure accepts other names, or none, but then the existence check may find a different resource of the same type.
 
 **To fix it:** Use -Name (Arm "[field('name')]"), or (Arm "[field('fullName')]") for a child resource.
 
@@ -734,6 +746,23 @@ The template has a parameter with no defaultValue, and Deployment doesn't pass i
 **To fix it:** Pass it in -Parameters, or give it a defaultValue in the template.
 
 See [ADR-0031](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0031-deployment-templates.md).
+
+## BYL3095
+
+**-EvaluationDelay parameter with values Azure doesn't accept** (error)
+
+A parameter passed to -EvaluationDelay is emitted as [parameters('...')], so its value must be an evaluation delay: a String whose default and allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes.
+
+**To fix it:** Declare the parameter as a String, and fix its -Default and -AllowedValues.
+
+For example:
+
+```powershell
+Parameter EvaluationDelay -Default PT10M
+DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Role 'Network Contributor' -EvaluationDelay (Param EvaluationDelay) { ... }
+```
+
+See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0030-if-not-exists-effects.md).
 
 ## BYL3100
 
@@ -922,9 +951,9 @@ See [ADR-0034](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **-Version on a member from the build** (warning)
 
-Azure matches definitionVersion against a definition's top-level version property, which Bylaw doesn't emit while custom versioning is in preview: Version goes to metadata.version. Azure gives such a definition version 1.0.0, so a pin such as 1.2.* may not select the version you expect.
+Azure matches definitionVersion against a definition's top-level version property, which Bylaw emits only from PolicyVersion, in plain JSON: Version goes to metadata.version. Azure gives a definition without one version 1.0.0, so a pin such as 1.2.* may not select the version you expect.
 
-**To fix it:** Remove -Version from members in this build, unless the pin is 1.*.*.
+**To fix it:** Remove -Version from members in this build, unless the pin is 1.*.*, or give the policy a PolicyVersion and build with -Format PlainJson.
 
 See [ADR-0034](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0034-initiative-member-checks.md).
 

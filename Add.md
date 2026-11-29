@@ -1,8 +1,9 @@
 # Add
 
 ## SYNOPSIS
-In Modify, sets the piped field to a value only when it has none. In Append, adds the value
-to the request: it sets a field, or adds an element to a [*] array.
+In Modify, sets the piped field to a value only when it has none, or adds an element to a
+[*] array. In Append, adds the value to the request: it sets a field, or adds an element
+to a [*] array.
 
 ## SYNTAX
 
@@ -19,6 +20,14 @@ Modify, Append
 ```powershell
 Tag CostCenter | Add (ResourceGroupTag CostCenter)
 ```
+
+### Example 2
+```powershell
+Field 'securityRules[*]' | Add @{ name = 'deny-ssh'; properties = @{ access = 'Deny'; direction = 'Inbound'; priority = 4000; protocol = 'Tcp'; sourceAddressPrefix = '*'; sourcePortRange = '*'; destinationAddressPrefix = '*'; destinationPortRange = '22' } }
+```
+
+In Modify, adds a rule to a network security group. Azure documents Modify on array
+elements as in preview (BYL3075).
 
 ## PARAMETERS
 

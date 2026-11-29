@@ -7,7 +7,7 @@ compliant state. Use it instead of Effect.
 ## SYNTAX
 
 ```
-AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <String>] [-Effect <Object>] [<CommonParameters>
+AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <Object>] [-Effect <Object>] [<CommonParameters>
 ]
 ```
 
@@ -81,10 +81,11 @@ Accept pipeline input: false
 
 ### -EvaluationDelay
 When to evaluate after a change: AfterProvisioning, AfterProvisioningSuccess,
-AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M.
+AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M. Or a
+String parameter, (Param EvaluationDelay), or an Arm expression.
 
 ```yaml
-Type: String
+Type: Object
 Required: false
 Position: named
 Accept pipeline input: false

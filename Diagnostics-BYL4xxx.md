@@ -16,6 +16,7 @@ Reported when a policy or initiative is checked against the output format, befor
 | [BYL4010](#byl4010) | Warning | Append details are an array |
 | [BYL4011](#byl4011) | Error | Definition group option EPAC doesn't allow |
 | [BYL4012](#byl4012) | Error | Plain JSON needs the definition scope |
+| [BYL4013](#byl4013) | Error | PolicyVersion in EPAC output |
 
 ## BYL4001
 
@@ -152,3 +153,13 @@ Build-Bylaw ./policies -Format PlainJson -DefinitionScope '/providers/Microsoft.
 ```
 
 See [ADR-0035](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0035-initiative-output.md).
+
+## BYL4013
+
+**PolicyVersion in EPAC output** (error)
+
+PolicyVersion is the top-level version of Azure's custom policy versioning, which is in preview. EPAC's schemas don't have it, and its initiative schema doesn't allow other properties.
+
+**To fix it:** Remove PolicyVersion, which leaves Version as metadata.version, or build with -Format PlainJson.
+
+See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0016-properties-mapping-and-defaults.md).

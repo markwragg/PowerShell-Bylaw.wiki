@@ -62,6 +62,8 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1059](#byl1059) | Error | Tag named with Current |
 | [BYL1060](#byl1060) | Error | Invalid raw condition |
 | [BYL1061](#byl1061) | Error | Condition needs -Violation or -Compliant |
+| [BYL1062](#byl1062) | Error | KeyVaultSecret takes a string, Param or Arm |
+| [BYL1063](#byl1063) | Error | KeyVaultSecret outside Deployment -Parameters |
 
 ## BYL1001
 
@@ -530,9 +532,9 @@ See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Invalid -EvaluationDelay** (error)
 
--EvaluationDelay says when Azure checks for the related resource after a change. Azure accepts AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes.
+-EvaluationDelay says when Azure checks for the related resource after a change. Azure accepts AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes. A parameter or an Arm expression is emitted as written.
 
-**To fix it:** Use one of the three names, or a duration such as PT30M.
+**To fix it:** Use one of the three names, a duration such as PT30M, or a parameter such as (Param EvaluationDelay).
 
 See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0030-if-not-exists-effects.md).
 
@@ -776,3 +778,37 @@ Require 'No test resources' {
 ```
 
 See [ADR-0040](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0040-raw-conditions.md).
+
+## BYL1062
+
+**KeyVaultSecret takes a string, Param or Arm** (error)
+
+Each part of a Key Vault reference, -VaultId, -SecretName and -SecretVersion, is a string in the deployment: a literal, or an expression such as a policy parameter.
+
+**To fix it:** Pass a non-empty string, (Param Name) or (Arm "[...]").
+
+For example:
+
+```powershell
+domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')
+```
+
+See [ADR-0043](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0043-key-vault-secret.md).
+
+## BYL1063
+
+**KeyVaultSecret outside Deployment -Parameters** (error)
+
+Only a deployment can read a secret from Key Vault, so KeyVaultSecret is a value only for a template parameter. It can't be compared with, set by Modify or Append, or passed to an initiative member.
+
+**To fix it:** Pass it in Deployment -Parameters, or use Param for a value assigned with the policy.
+
+For example:
+
+```powershell
+Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
+    domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')
+}
+```
+
+See [ADR-0043](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0043-key-vault-secret.md).
