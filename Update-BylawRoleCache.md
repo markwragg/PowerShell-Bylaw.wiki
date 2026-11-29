@@ -22,7 +22,9 @@ Compiling policies never needs Az (ADR-0022).
 Built-in role GUIDs are the same in every tenant, so the map is portable.
 
 By default the map is written to the user cache ($HOME/.bylaw/roles.json), which Build-Bylaw
-uses in preference to the starter map bundled with the module.
+uses in preference to the map bundled with the module.
+The bundled map has every built-in
+role as of the module's release; refresh it for roles Azure has added since.
 
 ## EXAMPLES
 
