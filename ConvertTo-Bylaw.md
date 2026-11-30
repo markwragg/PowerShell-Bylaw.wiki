@@ -18,7 +18,7 @@ and compared with the input by meaning (ADR-0039, ADR-0041).
 A file that doesn't prove
 equivalent isn't written.
 
-Each result has a status: Converted, when the file uses only the language; EscapeHatch,
+Each result has a status: Converted, when the file uses only Bylaw's keywords; EscapeHatch,
 when some conditions are written as raw JSON with Condition (ADR-0040); or Failed, with
 diagnostics saying why.
 Require blocks are named from their condition, because the JSON

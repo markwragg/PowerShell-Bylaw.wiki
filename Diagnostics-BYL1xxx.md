@@ -734,13 +734,16 @@ See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 Tag (Current name) would emit a field named with current(), and Azure rejects that: "'field' and 'current' functions are not supported in the 'field' accessor".
 
-**To fix it:** Check each tag with its own Tag, or with Tag (Param TagName) in a policy that an initiative includes once per tag.
+**To fix it:** To require that the tags exist, test the tags object for each name instead, with Field tags | Must -ContainKey (Current tagName). To test their values, check each tag with its own Tag, or with Tag (Param TagName) in a policy that an initiative includes once per tag.
 
 For example:
 
 ```powershell
-Tag CostCenter | Must -Exist
-Tag (Param TagName) | Must -Exist
+Count -Value (Param MandatoryTags) -Name tagName -Where {
+    Field tags | Must -ContainKey (Current tagName)
+} | Must -Be (Param MandatoryTags -Length)
+
+Tag CostCenter | Must -Be 'Finance'
 ```
 
 See [ADR-0032](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0032-count-expressions.md).
