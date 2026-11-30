@@ -1,6 +1,6 @@
 # BYL4xxx: Output
 
-Reported when a policy or initiative is checked against the output format, before anything is written: EPAC's schema and conventions for -Format Epac, the default, and what plain JSON needs for -Format PlainJson.
+Reported when a policy or initiative is checked against the output format, before anything is written: what plain JSON needs for -Format PlainJson, the default, and EPAC's schema and conventions for -Format Epac.
 
 | Code | Severity | Meaning |
 |---|---|---|

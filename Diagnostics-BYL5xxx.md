@@ -10,6 +10,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5004](#byl5004) | Error | Unsupported languageVersion |
 | [BYL5005](#byl5005) | Error | Setting needs a path |
 | [BYL5006](#byl5006) | Error | Invalid definition scope |
+| [BYL5007](#byl5007) | Error | Unknown output format |
 | [BYL5010](#byl5010) | Error | The file failed |
 | [BYL5011](#byl5011) | Error | The file wrote an error |
 | [BYL5012](#byl5012) | Error | The file could not be compiled |
@@ -80,6 +81,24 @@ aliasCache, roleCache and initiativeOutputPath are paths, relative to bylaw.json
 **To fix it:** Use /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>.
 
 See [ADR-0035](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0035-initiative-output.md).
+
+## BYL5007
+
+**Unknown output format** (error)
+
+format in bylaw.json isn't one of the output formats. It sets the format for every build that uses the settings file, as -Format does for one build (ADR-0011).
+
+**To fix it:** Set format to "PlainJson", the default, or "Epac", spelled as -Format spells it.
+
+For example:
+
+```powershell
+{
+  "format": "Epac"
+}
+```
+
+See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-output-formats-and-layout.md).
 
 ## BYL5010
 

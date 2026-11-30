@@ -58,13 +58,12 @@ names are checked for clashes across all of them and initiatives can include the
 
 ### EXAMPLE 4
 ```
-Build-Bylaw -Path ./policies -OutputPath ./out -Format PlainJson
+Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions -Format Epac
 ```
 
-### EXAMPLE 5
-```
-Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions
-```
+Builds EPAC files into an EPAC project's folders.
+To use EPAC for every build, set
+"format": "Epac" in bylaw.json instead.
 
 ## PARAMETERS
 
@@ -142,12 +141,16 @@ Accept wildcard characters: False
 ```
 
 ### -Format
-Output format:
-  Epac (the default) writes EPAC policy definition files (ADR-0011, ADR-0023).
+Output format.
+Defaults to format in bylaw.json, then to PlainJson (ADR-0011):
   PlainJson writes { name, properties } definitions, as Azure publishes built-in ones,
   for New-AzPolicyDefinition, the Azure CLI, Bicep or Terraform (ADR-0027).
 The policy is
   emitted as written: a literal effect stays literal and nothing is generated.
+  Epac writes EPAC policy definition files, with a $schema, and generates what EPAC
+  requires, such as an effect parameter (ADR-0023).
+Set "format": "Epac" in bylaw.json
+  to use it for every build of an EPAC project.
 
 ```yaml
 Type: String
@@ -156,7 +159,7 @@ Aliases:
 
 Required: False
 Position: Named
-Default value: Epac
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
