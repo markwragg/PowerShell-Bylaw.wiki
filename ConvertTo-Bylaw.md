@@ -87,6 +87,12 @@ after it, so it is reported.
 ### -Path
 Files and folders of definitions.
 Folders are searched for *.json and *.jsonc files.
+A file
+found there that is only part of a definition, a bare policy rule or parameters map such as
+Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
+the full definition beside it is converted.
+So is one piped from Get-ChildItem, which is a search too.
+Use -Verbose to list the files skipped; a file named here is reported instead.
 
 ```yaml
 Type: String[]
