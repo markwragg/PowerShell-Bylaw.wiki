@@ -21,6 +21,14 @@ Every file is compiled and every error is reported before the build fails.
 If anything
 fails, no files are written.
 
+Each error and warning is shown as a block: where it is and its code, then the message and a
+link to its page in the wiki.
+A build ends with one line saying what it built, where, and how
+many files it wrote.
+Both go to the host, out of the pipeline: -InformationAction Ignore
+hides them.
+The error itself, and -PassThru's results, are for scripts.
+
 Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
 permissions.
 Don't build files you don't trust.
