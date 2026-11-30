@@ -28,6 +28,8 @@ many files it wrote.
 Both go to the host, out of the pipeline: -InformationAction Ignore
 hides them.
 The error itself, and -PassThru's results, are for scripts.
+While it compiles, a
+progress bar counts the files done; $ProgressPreference = 'SilentlyContinue' hides it.
 
 Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
 permissions.
@@ -85,6 +87,10 @@ Accept wildcard characters: False
 ### -OutputPath
 Output folder.
 Required unless -PassThru is used.
+A relative path is relative to the current
+location.
+A folder that doesn't exist is created; one that is a file, or on a drive that
+doesn't exist, fails the build before anything is compiled (BYL5041).
 
 ```yaml
 Type: String

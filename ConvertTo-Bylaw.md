@@ -33,6 +33,8 @@ Each error and warning is shown as a block with a link to its page in the wiki, 
 ends with one line saying how many definitions converted.
 Both go to the host, out of the
 pipeline: -InformationAction Ignore hides them.
+A progress bar counts the definitions converted,
+then proved; $ProgressPreference = 'SilentlyContinue' hides it.
 
 Every effect converts, with its details.
 A DeployIfNotExists template is written beside the
@@ -94,7 +96,8 @@ Folders are searched for *.json and *.jsonc files.
 A file
 found there that is only part of a definition, a bare policy rule or parameters map such as
 Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
-the full definition beside it is converted.
+the full definition beside it is converted, and so is an ARM deployment template, such as one
+ConvertTo-Bylaw writes to templates.
 So is one piped from Get-ChildItem, which is a search too.
 Use -Verbose to list the files skipped; a file named here is reported instead.
 
@@ -131,6 +134,14 @@ Accept wildcard characters: False
 The folder to write .bylaw.ps1 files to, mirroring the input folders.
 Without it, nothing
 is written and the results are returned.
+A relative path is relative to the current
+location.
+A folder that doesn't exist is created; one that is a file, or on a drive that
+doesn't exist, fails before anything is converted (BYL5041).
+When it is inside a folder
+given to -Path, its files aren't read as input.
+Two definitions that would write the same
+file are reported as BYL6011, and only the first is written.
 
 ```yaml
 Type: String

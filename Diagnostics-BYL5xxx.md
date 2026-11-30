@@ -18,6 +18,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5021](#byl5021) | Warning | File with no definitions |
 | [BYL5030](#byl5030) | Warning | Output file not produced by this build |
 | [BYL5040](#byl5040) | Error | Path not found |
+| [BYL5041](#byl5041) | Error | Output folder can't be used |
 
 ## BYL5001
 
@@ -155,5 +156,15 @@ See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 A path given to Build-Bylaw -Path doesn't exist.
 
 **To fix it:** Correct the path. -Path takes files and folders, and folders are searched for *.bylaw.ps1 files.
+
+See [ADR-0013](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0013-discovery-by-convention.md).
+
+## BYL5041
+
+**Output folder can't be used** (error)
+
+An output folder given to Build-Bylaw or ConvertTo-Bylaw, with -OutputPath, -InitiativeOutputPath or the settings file's initiativeOutputPath, is an existing file, is on a drive that doesn't exist, or isn't a valid path. It is checked before anything is compiled or converted, so nothing is written. A folder that doesn't exist yet is fine: it is created.
+
+**To fix it:** Give a folder, or the path of one to create, on a drive that exists. A relative path is relative to the current location.
 
 See [ADR-0013](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0013-discovery-by-convention.md).
