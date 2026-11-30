@@ -56,7 +56,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3073](#byl3073) | Error | -CascadeBehavior needs Mode Indexed |
 | [BYL3074](#byl3074) | Warning | DenyAction on a type it never applies to |
 | [BYL3075](#byl3075) | Warning | Modify on array elements is in preview |
-| [BYL3080](#byl3080) | Error | [*] in the middle of an Append path |
+| [BYL3080](#byl3080) | Error | Append on nested array elements |
 | [BYL3081](#byl3081) | Error | Field added twice |
 | [BYL3082](#byl3082) | Warning | Tag added with Append |
 | [BYL3083](#byl3083) | Warning | Appended field not checked |
@@ -651,11 +651,11 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3080
 
-**[*] in the middle of an Append path** (error)
+**Append on nested array elements** (error)
 
-Append can only use [*] at the end of a path, to add an element to an array.
+Learn documents Append on one array level: x[*] adds an element to the array, and x[*].property adds the property to every element. It doesn't document arrays inside array elements, such as x[*].y[*].
 
-**To fix it:** Add to the outer array, with the element as a hashtable.
+**To fix it:** Add to the outer array's elements, with each element as a hashtable, or add the whole array.
 
 For example:
 

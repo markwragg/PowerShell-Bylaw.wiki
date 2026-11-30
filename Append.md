@@ -22,6 +22,15 @@ Append {
 }
 ```
 
+### Example 2
+```powershell
+Append {
+    Field 'networkAcls.ipRules[*].action' | Add 'Allow'
+}
+```
+
+Adds the property to every element of the array.
+
 ## PARAMETERS
 
 ### -Body
