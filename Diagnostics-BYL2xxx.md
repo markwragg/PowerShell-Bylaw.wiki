@@ -17,7 +17,7 @@ Reported while field names are resolved to Azure Policy aliases, using the bundl
 
 **Alias not in the snapshot** (error)
 
-Azure Policy only evaluates fields through aliases, and an alias that doesn't exist is silently never matched, so the policy would never find a violation. Bylaw checks every field against its alias snapshot. The message suggests the closest alias of the resource type.
+Azure Policy only evaluates fields through aliases, and an alias that doesn't exist is silently never matched, so the policy would never find a violation. Bylaw checks every field against its alias snapshot. The message suggests the closest alias of the resource type. A property named like a reserved field, such as an extension's own type, can only be reached by its full alias, because the name on its own (type) is the reserved field. A short name that ends in one, such as extensions.type, gets that full alias as its suggestion.
 
 **To fix it:** Correct the field name. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.
 
