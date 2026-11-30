@@ -72,7 +72,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3111](#byl3111) | Error | Invalid PolicyDefinition -Id |
 | [BYL3112](#byl3112) | Error | Definition group declared twice |
 | [BYL3113](#byl3113) | Error | Member in an undeclared group |
-| [BYL3114](#byl3114) | Error | Definition group with no members |
+| [BYL3114](#byl3114) | Warning | Definition group with no members |
 | [BYL3115](#byl3115) | Error | Initiative too large |
 | [BYL3120](#byl3120) | Error | Member policy not in the build |
 | [BYL3121](#byl3121) | Error | Value passed to a parameter the policy doesn't have |
@@ -839,11 +839,11 @@ See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3114
 
-**Definition group with no members** (error)
+**Definition group with no members** (warning)
 
-A DefinitionGroup isn't used by any PolicyDefinition -Group.
+One or more DefinitionGroups aren't used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.
 
-**To fix it:** Add the group to the members that belong to it, or remove it.
+**To fix it:** If the groups are controls no policy checks, leave them. Otherwise add each group to the members that belong to it, or remove it.
 
 See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0033-initiatives.md).
 
