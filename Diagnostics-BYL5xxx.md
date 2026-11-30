@@ -147,7 +147,7 @@ The output folder has a .json file that this build didn't write, usually from a 
 
 **To fix it:** Delete the file if its policy or initiative is gone.
 
-See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-epac-default-output.md).
+See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-output-formats-and-layout.md).
 
 ## BYL5040
 

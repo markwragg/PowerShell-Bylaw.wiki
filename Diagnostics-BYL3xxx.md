@@ -144,7 +144,7 @@ Metadata can't set a key that Bylaw writes from Properties, such as version or c
 
 **To fix it:** Set it with its own Properties key, e.g. Properties @{ Version = '1.0.0' }, or leave deployedBy to EPAC.
 
-See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-epac-default-output.md).
+See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-output-formats-and-layout.md).
 
 ## BYL3007
 
