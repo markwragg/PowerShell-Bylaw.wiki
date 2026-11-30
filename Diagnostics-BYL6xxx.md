@@ -13,6 +13,7 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6007](#byl6007) | Warning | Type or alias not in the alias snapshot |
 | [BYL6008](#byl6008) | Warning | Definition named after its file |
 | [BYL6009](#byl6009) | Warning | The converted file compiles with a warning |
+| [BYL6010](#byl6010) | Warning | Initiative member named by ConvertTo-Bylaw |
 
 ## BYL6001
 
@@ -101,5 +102,15 @@ See [ADR-0010](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 The converted file compiles, and is proven equivalent to its input, but Build-Bylaw will warn about it: the definition does something Bylaw advises against, such as a location check under Mode All (BYL3040), or a DeployIfNotExists on its own resource type without the resource's name (BYL3090). The message gives the warning's own code and the line in the converted file.
 
 **To fix it:** Look up the code the message names, and decide whether to change the definition. The conversion itself is correct.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6010
+
+**Initiative member named by ConvertTo-Bylaw** (warning)
+
+An initiative member has no policyDefinitionReferenceId. Azure generates one when it's left out, but Bylaw always writes one, so the member is named after its policy: the policy's name, or the last part of its definition ID (the GUID, for a built-in policy), with -2, -3 and so on when that is taken. The reference ID is how an assignment's non-compliance messages, an exemption, and remediation refer to a member, so a different one in a deployed initiative breaks those references.
+
+**To fix it:** If the initiative isn't deployed yet, keep the names or change -ReferenceId to something readable. If it is, set -ReferenceId to the ID Azure gave each member, from the deployed initiative's policyDefinitions (Get-AzPolicySetDefinition, or az policy set-definition show).
 
 See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
