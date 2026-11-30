@@ -39,10 +39,19 @@ Build-Bylaw -Path ./policies/storage.bylaw.ps1 -PassThru | Select-Object Name, J
 
 ### EXAMPLE 3
 ```
+Get-ChildItem ./policies -Filter *.bylaw.ps1 -Recurse | Build-Bylaw -OutputPath ./out
+```
+
+Builds the files Get-ChildItem finds.
+Piped files are compiled together, as one build, so
+names are checked for clashes across all of them and initiatives can include their policies.
+
+### EXAMPLE 4
+```
 Build-Bylaw -Path ./policies -OutputPath ./out -Format PlainJson
 ```
 
-### EXAMPLE 4
+### EXAMPLE 5
 ```
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions
 ```

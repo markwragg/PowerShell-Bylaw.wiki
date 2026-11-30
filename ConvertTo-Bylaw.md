@@ -66,6 +66,15 @@ with why.
 
 ### EXAMPLE 4
 ```
+Get-ChildItem ./samples -Filter azurepolicy.json -Recurse | ConvertTo-Bylaw -OutputPath ./policies
+```
+
+Converts the files Get-ChildItem finds, as -Path would.
+Each file is named after its
+definition, so files with the same name in different folders don't overwrite each other.
+
+### EXAMPLE 5
+```
 Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
 ```
 
@@ -93,6 +102,8 @@ Accept wildcard characters: False
 
 ### -InputObject
 A definition as JSON text or a parsed dictionary, from the pipeline.
+A file or folder, as
+Get-ChildItem outputs, is converted as if it were given to -Path.
 
 ```yaml
 Type: Object
