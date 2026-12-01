@@ -143,7 +143,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Metadata key set elsewhere** (error)
 
-Metadata can't set a key that Bylaw writes from Properties, such as version or category, or deployedBy, which EPAC sets when it deploys.
+Metadata can't set a key that Bylaw writes from Properties, such as version or category, or deployedBy, which EPAC sets when it deploys. A value Properties can't take, such as preview = 'true', a string where Properties takes $true or $false, is kept in Metadata as written.
 
 **To fix it:** Set it with its own Properties key, e.g. Properties @{ Version = '1.0.0' }, or leave deployedBy to EPAC.
 
