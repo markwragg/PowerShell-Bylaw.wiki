@@ -6,7 +6,7 @@ Every element of an array must satisfy the block. Compiles to count/where (ADR-0
 ## SYNTAX
 
 ```
-Each [-Path] <String> [-Body] <ScriptBlock> [<CommonParameters>]
+Each [-Path] <String> [-Body] <ScriptBlock> [-Where <ScriptBlock>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -35,6 +35,19 @@ Each accessPolicies[*] {
 }
 ```
 
+### Example 3
+```powershell
+Each securityRules[*] -Where {
+    Field direction | Must -Be 'Inbound'
+    Field access | Must -Be 'Allow'
+} {
+    Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
+}
+```
+
+Every inbound rule that allows traffic must not come from the internet. -Where selects the
+elements, as written, like Count -Where (ADR-0049).
+
 ## PARAMETERS
 
 ### -Path
@@ -55,5 +68,16 @@ The requirement every element must meet.
 Type: ScriptBlock
 Required: true
 Position: 2
+Accept pipeline input: false
+```
+
+### -Where
+Selects the elements the requirement applies to, emitted as written, like Count -Where.
+Without it, every element must meet the requirement.
+
+```yaml
+Type: ScriptBlock
+Required: false
+Position: named
 Accept pipeline input: false
 ```

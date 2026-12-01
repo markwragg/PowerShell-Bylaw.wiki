@@ -190,7 +190,7 @@ Field allowBlobPublicAccess | Must -Be $false
 
 **-IfPresent or -Strict where it doesn't apply** (error)
 
--IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can't be used together, and When and Count -Where are emitted as written, so neither applies there.
+-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can't be used together, and When and -Where (of Each or Count) are emitted as written, so neither applies there.
 
 **To fix it:** Remove the switch, or move the statement to where it applies. In When, write the missing-field case out with -Exist if you need it.
 
@@ -216,9 +216,9 @@ DisplayName, Description, Category, Version and Mode are strings, Preview and De
 
 **Empty block** (error)
 
-A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or Count -Where without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.
+A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or a -Where (of Each or Count) without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.
 
-**To fix it:** Add the statements the block needs, or remove it. For Count, leave out -Where to count every element.
+**To fix it:** Add the statements the block needs, or remove it. Leave out an empty -Where: Count then counts every element, and Each applies to every element.
 
 ## BYL1014
 
