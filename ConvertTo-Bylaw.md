@@ -44,8 +44,8 @@ Initiatives convert too.
 In EPAC, a member referenced by policyDefinitionName becomes
 PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
 the GUID alone for a built-in policy.
-A member too long for one line is splatted from a
-hashtable.
+A member or group too long for one line has its
+options in a hashtable, one per line.
 In plain JSON, members from your own build keep their full IDs: to name them
 instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
 

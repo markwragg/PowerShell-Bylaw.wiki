@@ -6,8 +6,16 @@ A policy the initiative includes: a policy from this build by name, or any defin
 ## SYNTAX
 
 ```
-PolicyDefinition [[-Name] <String>] [-Id <String>] [-ReferenceId <String>] [-Parameters <IDictionary>] [-Version <String>] [-Group <String[]>] [<CommonParameters>]
+PolicyDefinition [[-Name] <Object>] [[-Options] <Object>] [-Id <String>] [-ReferenceId <String>] [-Parameters <IDictionary>] [-Version <String>] [-Group <String[]>] [<CommonParameters>]
 ```
+
+## DESCRIPTION
+One-line form:  PolicyDefinition 'policy-name' -Version '1.*.*' -Group AC-2
+Hashtable form: PolicyDefinition 'policy-name' @{ Version = '1.*.*'; Group = 'AC-2' }
+                PolicyDefinition @{ Id = '<guid>'; ReferenceId = 'Name'; Version = '1.*.*' }
+
+The hashtable form takes the same options as keys, one per line, for a member too long for
+one line (ADR-0033). A member by Id has no name, so its options all go in the hashtable.
 
 ## USED IN
 Initiative
@@ -21,29 +29,40 @@ PolicyDefinition 'general-require-tag' -Parameters @{ tagName = Param RequiredTa
 
 ### Example 2
 ```powershell
-PolicyDefinition -Id cd3aa116-8754-49c9-a813-ad46512ece54 -ReferenceId 'InheritCostCenter' -Version '1.*.*' -Parameters @{ tagName = 'CostCenter' }
+PolicyDefinition -Id cd3aa116-8754-49c9-a813-ad46512ece54 -ReferenceId 'InheritCostCenter' -Parameters @{ tagName = 'CostCenter' }
 ```
 
 ### Example 3
 ```powershell
-$inheritCostCenter = @{
+PolicyDefinition @{
     Id          = 'cd3aa116-8754-49c9-a813-ad46512ece54'
     ReferenceId = 'InheritCostCenter'
     Version     = '1.*.*'
+    Group       = 'Tags', 'Cost Management'
     Parameters  = @{ tagName = 'CostCenter' }
 }
-PolicyDefinition @inheritCostCenter
 ```
 
 ## PARAMETERS
 
 ### -Name
-The name of a policy in this build.
+The name of a policy in this build, or a hashtable with the keys Name, Id, ReferenceId,
+Parameters, Version and Group.
 
 ```yaml
-Type: String
+Type: Object
 Required: false
 Position: 1
+Accept pipeline input: false
+```
+
+### -Options
+The options as a hashtable, after the name: the same keys as above, without Name.
+
+```yaml
+Type: Object
+Required: false
+Position: 2
 Accept pipeline input: false
 ```
 

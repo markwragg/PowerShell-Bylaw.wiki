@@ -4,7 +4,7 @@ Build-Bylaw reports problems as diagnostics, written as `file:line [Keyword] BYL
 
 | Codes | Reported | Count |
 |---|---|---|
-| [BYL1xxx](Diagnostics-BYL1xxx) | Front end | 60 |
+| [BYL1xxx](Diagnostics-BYL1xxx) | Front end | 61 |
 | [BYL2xxx](Diagnostics-BYL2xxx) | Aliases | 8 |
 | [BYL3xxx](Diagnostics-BYL3xxx) | Validation | 84 |
 | [BYL4xxx](Diagnostics-BYL4xxx) | Output | 13 |

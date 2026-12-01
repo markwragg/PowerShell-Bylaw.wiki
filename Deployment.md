@@ -7,8 +7,15 @@ parameters. Use inside DeployIfNotExists.
 ## SYNTAX
 
 ```
-Deployment [[-TemplateFile] <String>] [[-Template] <IDictionary>] [[-Parameters] <IDictionary>] [[-Scope] <String>] [[-Location] <Object>] [<CommonParameters>]
+Deployment [[-Options] <Object>] [-TemplateFile <String>] [-Template <IDictionary>] [-Parameters <IDictionary>] [-Scope <String>] [-Location <Object>] [<CommonParameters>]
 ```
+
+## DESCRIPTION
+One-line form:  Deployment -TemplateFile ./templates/sql-tde.json -Scope Subscription -Location (Param Location)
+Hashtable form: Deployment @{ TemplateFile = './templates/sql-tde.json'; Scope = 'Subscription'; Location = (Param Location) }
+
+The hashtable form takes the same options as keys, one per line, for a deployment too long
+for one line (ADR-0031).
 
 ## USED IN
 DeployIfNotExists
@@ -22,7 +29,31 @@ Deployment -TemplateFile ./templates/sql-tde.json -Parameters @{
 }
 ```
 
+### Example 2
+```powershell
+Deployment @{
+    TemplateFile = './templates/security-contacts.json'
+    Scope        = 'Subscription'
+    Location     = 'northeurope'
+    Parameters   = [ordered]@{
+        emailAddress    = Param EmailAddress
+        minimalSeverity = Param MinimalSeverity
+    }
+}
+```
+
 ## PARAMETERS
+
+### -Options
+The options as a hashtable, with the keys TemplateFile, Template, Parameters, Scope and
+Location.
+
+```yaml
+Type: Object
+Required: false
+Position: 1
+Accept pipeline input: false
+```
 
 ### -TemplateFile
 An ARM template JSON file, relative to the .bylaw.ps1 file's folder.
@@ -30,7 +61,7 @@ An ARM template JSON file, relative to the .bylaw.ps1 file's folder.
 ```yaml
 Type: String
 Required: false
-Position: 1
+Position: named
 Accept pipeline input: false
 ```
 
@@ -40,7 +71,7 @@ The ARM template as a hashtable. Use [ordered] to keep its key order.
 ```yaml
 Type: IDictionary
 Required: false
-Position: 2
+Position: named
 Accept pipeline input: false
 ```
 
@@ -50,7 +81,7 @@ Template parameter name -> value: a literal, Param, Arm or ResourceGroupTag.
 ```yaml
 Type: IDictionary
 Required: false
-Position: 3
+Position: named
 Accept pipeline input: false
 ```
 
@@ -60,7 +91,7 @@ Where to deploy: ResourceGroup (Azure's default) or Subscription.
 ```yaml
 Type: String
 Required: false
-Position: 4
+Position: named
 Accept pipeline input: false
 ```
 
@@ -70,6 +101,6 @@ The deployment's location: a literal, Param or Arm. Required with -Scope Subscri
 ```yaml
 Type: Object
 Required: false
-Position: 5
+Position: named
 Accept pipeline input: false
 ```
