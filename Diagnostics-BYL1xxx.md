@@ -669,9 +669,9 @@ See [ADR-0032](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Invalid definition version** (error)
 
-PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version, then a minor version or *, then a patch or *, optionally with -preview.
+PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version above 0, then a minor version or *, then optionally .*, and optionally -preview, each number without leading zeros. The patch is always * or left out: Azure always takes the newest patch, and rejects a fixed one, such as 1.0.3, on an initiative member as on an assignment.
 
-**To fix it:** Use a version such as '1.*.*' or '2.1.*'.
+**To fix it:** Use a version such as '1.*.*' or '2.1.*'. For a fixed patch, replace it with *: '1.0.3' becomes '1.0.*'.
 
 See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0033-initiatives.md).
 

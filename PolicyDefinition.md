@@ -98,7 +98,8 @@ Accept pipeline input: false
 ```
 
 ### -Version
-The definition version to use, e.g. '1.*.*'.
+The definition version to use, e.g. '1.*.*', or '1.2.*' to pin the minor version. The patch
+is always *: Azure always takes the newest patch, and rejects a fixed one (BYL1053).
 
 ```yaml
 Type: String
