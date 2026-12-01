@@ -2,7 +2,7 @@
 
 ## SYNOPSIS
 Scopes the policy to a resource type and sets the alias resolution context.
-Resource * means no type condition. The block is optional.
+Resource * means no type condition. Every policy has one; the { } block after it is optional.
 
 ## SYNTAX
 
@@ -44,6 +44,9 @@ Resource * {
 ```powershell
 Resource 'Microsoft.KeyVault/vaults'
 ```
+
+Every key vault, with no { } block and so no requirements: for an AuditIfNotExists or
+DeployIfNotExists policy, whose conditions are in its own block.
 
 ## PARAMETERS
 
