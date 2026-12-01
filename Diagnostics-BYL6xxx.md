@@ -15,6 +15,7 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6009](#byl6009) | Warning | The converted file compiles with a warning |
 | [BYL6010](#byl6010) | Warning | Initiative member named by ConvertTo-Bylaw |
 | [BYL6011](#byl6011) | Error | Two definitions would write the same file |
+| [BYL6012](#byl6012) | Warning | Policy with no mode converted as Indexed |
 
 ## BYL6001
 
@@ -123,5 +124,15 @@ See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 Two inputs convert to definitions with the same name in the same output folder, so both would be written to one .bylaw.ps1 file. The first is written, and the others aren't. This happens when a folder holds two copies of one definition, such as files built from it, or files written by an earlier run.
 
 **To fix it:** Convert only one copy: remove the others from the input, or give -Path the folders to convert. If the definitions are different, give them different names.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6012
+
+**Policy with no mode converted as Indexed** (warning)
+
+The policy definition has no mode. Azure documents that a null mode is the same as Indexed, so the converted file sets Mode = 'Indexed', and the compiled definition is equivalent to the input. Bylaw writes Indexed because its own default, when Mode is left out, is All. Azure PowerShell's New-AzPolicyDefinition is the exception: it sets the mode to All when the definition has none, so a definition deployed that way is All in Azure. Many built-in policies, such as the Microsoft Managed Control policies, have no mode.
+
+**To fix it:** Nothing, if the definition was deployed with the Azure CLI, an ARM or Bicep template, EPAC or the REST API. If it was deployed with New-AzPolicyDefinition, check its mode in Azure, and set Mode = 'All' if that is what it has.
 
 See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
