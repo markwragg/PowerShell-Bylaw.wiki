@@ -7,8 +7,8 @@ compliant state. Use it instead of Effect.
 ## SYNTAX
 
 ```
-AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <Object>] [-Effect <Object>] [<CommonParameters>
-]
+AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Role <String[]>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <Object>] [-Effect <Object>] 
+[<CommonParameters>]
 ```
 
 ## USED IN
@@ -46,6 +46,17 @@ object, so a block written without a type can be told apart from the type (BYL10
 Type: Object
 Required: false
 Position: 1
+Accept pipeline input: false
+```
+
+### -Role
+Roles, as DeployIfNotExists takes them. Azure doesn't use them for AuditIfNotExists, so
+they are a warning (BYL3096), but some built-in policies have them.
+
+```yaml
+Type: String[]
+Required: false
+Position: named
 Accept pipeline input: false
 ```
 

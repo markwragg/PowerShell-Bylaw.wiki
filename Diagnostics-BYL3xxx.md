@@ -68,6 +68,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3093](#byl3093) | Error | Value passed to a template parameter that doesn't exist |
 | [BYL3094](#byl3094) | Error | Required template parameter not passed |
 | [BYL3095](#byl3095) | Error | -EvaluationDelay parameter with values Azure doesn't accept |
+| [BYL3096](#byl3096) | Warning | AuditIfNotExists with roles |
 | [BYL3100](#byl3100) | Error | Count compared with something other than a whole number |
 | [BYL3101](#byl3101) | Error | Count -Value with a parameter that isn't an Array |
 | [BYL3110](#byl3110) | Error | Reference ID used twice |
@@ -783,6 +784,16 @@ For example:
 Parameter EvaluationDelay -Default PT10M
 DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Role 'Network Contributor' -EvaluationDelay (Param EvaluationDelay) { ... }
 ```
+
+See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0030-if-not-exists-effects.md).
+
+## BYL3096
+
+**AuditIfNotExists with roles** (warning)
+
+AuditIfNotExists only audits, so Azure doesn't use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.
+
+**To fix it:** Remove -Role, unless the definition must match one that has roleDefinitionIds.
 
 See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0030-if-not-exists-effects.md).
 
