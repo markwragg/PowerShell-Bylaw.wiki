@@ -11,7 +11,11 @@ Update-BylawAliasCache [[-OutputPath] <String>] [[-ResourceType] <String[]>] [[-
 ```
 
 ## DESCRIPTION
-Reads alias metadata with Get-AzPolicyAlias (read-only) and writes a Bylaw alias snapshot.
+Reads alias metadata with Get-AzPolicyAlias -ListAvailable (read-only) and writes a Bylaw
+alias snapshot.
+Resource types with no aliases, such as Microsoft.Resources/subscriptions and
+resourceGroups, are included with none, so policies can target them; API endpoints with no
+aliases, such as .../operations and .../checkNameAvailability, are left out.
 Requires Az.Resources and a signed-in context (Connect-AzAccount).
 Compiling policies never
 needs Az; it uses the snapshot offline (ADR-0008).
