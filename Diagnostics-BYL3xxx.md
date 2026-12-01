@@ -33,6 +33,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3032](#byl3032) | Error | Effect parameter needs allowed values |
 | [BYL3033](#byl3033) | Error | Effect parameter allows an unsupported effect |
 | [BYL3034](#byl3034) | Error | Tag name parameter isn't a String |
+| [BYL3035](#byl3035) | Warning | Empty allowed values |
 | [BYL3040](#byl3040) | Warning | Tags or location checked with Mode All |
 | [BYL3041](#byl3041) | Warning | Policy has no Require block |
 | [BYL3042](#byl3042) | Error | Policy with no conditions |
@@ -405,6 +406,16 @@ A parameter used as a tag name, as in Tag (Param TagName), must hold one name, s
 **To fix it:** Declare the parameter with -Type String.
 
 See [ADR-0020](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0020-arm-expression-helpers.md).
+
+## BYL3035
+
+**Empty allowed values** (warning)
+
+A parameter has -AllowedValues with no values. Azure treats an empty list as no restriction, so any value is allowed, which is probably not what was meant. Bylaw doesn't write it to the definition.
+
+**To fix it:** List the values the parameter may take, or remove -AllowedValues.
+
+See [ADR-0021](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0021-parameter-usage-validation.md).
 
 ## BYL3040
 
