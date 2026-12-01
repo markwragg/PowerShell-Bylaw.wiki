@@ -34,6 +34,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3033](#byl3033) | Error | Effect parameter allows an unsupported effect |
 | [BYL3034](#byl3034) | Error | Tag name parameter isn't a String |
 | [BYL3035](#byl3035) | Warning | Empty allowed values |
+| [BYL3036](#byl3036) | Warning | Schema on a parameter that isn't an Object |
 | [BYL3040](#byl3040) | Warning | Tags or location checked with Mode All |
 | [BYL3041](#byl3041) | Warning | Policy has no Require block |
 | [BYL3042](#byl3042) | Error | Policy with no conditions |
@@ -414,6 +415,16 @@ See [ADR-0020](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 A parameter has -AllowedValues with no values. Azure treats an empty list as no restriction, so any value is allowed, which is probably not what was meant. Bylaw doesn't write it to the definition.
 
 **To fix it:** List the values the parameter may take, or remove -AllowedValues.
+
+See [ADR-0021](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0021-parameter-usage-validation.md).
+
+## BYL3036
+
+**Schema on a parameter that isn't an Object** (warning)
+
+A parameter's Schema is a JSON Schema that Azure checks the assigned value against. Azure documents it only for Object parameters, so on another type it may not be checked.
+
+**To fix it:** Declare the parameter with -Type Object, or remove the Schema.
 
 See [ADR-0021](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0021-parameter-usage-validation.md).
 

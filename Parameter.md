@@ -7,13 +7,14 @@ Declares a policy parameter.
 
 ```
 Parameter [-Name] <Object> [[-Options] <Object>] [-Type <String>] [-AllowedValues <Object[]>] [-Default <Object>] [-DisplayName <String>] [-Description <String>] [-JsonName <String>] [-Metadata <IDict
-ionary>] [<CommonParameters>]
+ionary>] [-Schema <IDictionary>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 One-line form:  Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
 Hashtable form: Parameter Locations @{ Type = 'Array'; Metadata = @{ strongType = 'location' } }
                 Parameter @{ Name = 'Locations'; Type = 'Array' }
+                Parameter Window @{ Type = 'Object'; Schema = [ordered]@{ type = 'object' } }
 
 The hashtable form takes the same options as keys, one per line if you like (ADR-0021).
 When -Type is omitted it is inferred from -Default or -AllowedValues.
@@ -42,7 +43,7 @@ Parameter AllowedValues @{
 
 ### -Name
 Parameter name, or a hashtable with the keys Name, Type, AllowedValues, Default,
-DisplayName, Description, JsonName and Metadata.
+DisplayName, Description, JsonName, Metadata and Schema.
 
 ```yaml
 Type: Object
@@ -125,6 +126,18 @@ Accept pipeline input: false
 
 ### -Metadata
 Other parameter metadata, such as @{ strongType = 'location' }.
+
+```yaml
+Type: IDictionary
+Required: false
+Position: named
+Accept pipeline input: false
+```
+
+### -Schema
+A JSON Schema that Azure validates an Object parameter's value against at assignment,
+emitted after the default. Use [ordered]@{ } to keep its keys in the order written: a plain
+@{ } has them sorted.
 
 ```yaml
 Type: IDictionary
