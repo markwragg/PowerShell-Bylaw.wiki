@@ -44,6 +44,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3051](#byl3051) | Error | Rule too large |
 | [BYL3052](#byl3052) | Error | Too many value counts |
 | [BYL3053](#byl3053) | Error | Value count iterates too many times |
+| [BYL3054](#byl3054) | Error | IP filtering with an effect Azure doesn't allow |
 | [BYL3060](#byl3060) | Error | Role not found |
 | [BYL3061](#byl3061) | Error | Role given twice |
 | [BYL3062](#byl3062) | Error | Modify effect parameter allows an effect Modify can't use |
@@ -515,6 +516,22 @@ Azure allows a value count at most 100 iterations, with nested counts multiplied
 **To fix it:** Count a shorter list, or pass the list as a parameter, which Azure evaluates at assignment time.
 
 See [ADR-0032](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0032-count-expressions.md).
+
+## BYL3054
+
+**IP filtering with an effect Azure doesn't allow** (error)
+
+The rule uses requestContext().clientIpAddress (IP filtering, in preview). Azure rejects such a definition (InvalidClientIpAddressExpression) unless its effect is Deny, DenyAction or AuditAction, or, for an effect parameter, unless every allowed value is one of those or Disabled. A literal Disabled is rejected too. Azure matches the expression as text, ignoring case, wherever it is in the rule (measured 2026-12-02).
+
+**To fix it:** Use Effect Deny, or DenyAction. For an effect parameter, allow only Deny and Disabled, or DenyAction, AuditAction and Disabled.
+
+For example:
+
+```powershell
+Parameter Effect -AllowedValues Deny, Disabled -Default Deny
+```
+
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL3060
 
