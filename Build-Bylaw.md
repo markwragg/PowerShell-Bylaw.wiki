@@ -22,9 +22,9 @@ If anything
 fails, no files are written.
 
 Each error and warning is shown as a block: where it is and its code, then the message and a
-link to its page in the wiki.
-A build ends with one line saying what it built, where, and how
-many files it wrote.
+link to its page on the documentation site.
+A build ends with one line saying what it
+built, where, and how many files it wrote.
 Both go to the host, out of the pipeline: -InformationAction Ignore
 hides them.
 The error itself, and -PassThru's results, are for scripts.
