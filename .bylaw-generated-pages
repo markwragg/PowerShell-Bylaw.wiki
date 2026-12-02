@@ -26,6 +26,7 @@ Each
 Effect
 Element
 Field
+Get-BylawAlias
 Initiative
 KeyVaultSecret
 Manual

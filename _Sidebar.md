@@ -5,6 +5,7 @@ These pages describe `main`. For the version you have installed, see the [docume
 **Commands**
 * [[Build-Bylaw]]
 * [[ConvertTo-Bylaw]]
+* [[Get-BylawAlias]]
 * [[Update-BylawAliasCache]]
 * [[Update-BylawRoleCache]]
 

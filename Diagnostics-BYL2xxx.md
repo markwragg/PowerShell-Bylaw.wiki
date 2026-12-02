@@ -19,7 +19,7 @@ Reported while field names are resolved to Azure Policy aliases, using the bundl
 
 Azure Policy only evaluates fields through aliases, and an alias that doesn't exist is silently never matched, so the policy would never find a violation. Bylaw checks every field against its alias snapshot. The message suggests the closest alias of the resource type. A property named like a reserved field, such as an extension's own type, can only be reached by its full alias, because the name on its own (type) is the reserved field. A short name that ends in one, such as extensions.type, gets that full alias as its suggestion.
 
-**To fix it:** Correct the field name. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.
+**To fix it:** Correct the field name: Get-BylawAlias <type> lists the type's fields, and Get-BylawAlias <type> *<part>* searches them. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.
 
 See [ADR-0008](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0008-bundled-alias-snapshot.md).
 
@@ -43,7 +43,7 @@ Field 'Microsoft.Storage/storageAccounts/networkAcls.defaultAction' | Must -Be '
 
 The Resource type, or the -Type of AuditIfNotExists or DeployIfNotExists, isn't in the alias snapshot, so its fields can't be resolved. It is usually misspelled, or newer than the snapshot. With -AllowUnknownAlias it is a warning instead, and fields must then be written as full aliases.
 
-**To fix it:** Check the type's spelling and case, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.
+**To fix it:** Check the type's spelling and case, for example with Get-BylawAlias '<namespace>/*', refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.
 
 See [ADR-0008](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0008-bundled-alias-snapshot.md).
 
