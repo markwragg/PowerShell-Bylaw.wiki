@@ -12,8 +12,8 @@ Reported when a policy or initiative is checked against the output format, befor
 | [BYL4006](#byl4006) | Error | Effect parameter display name isn't Effect |
 | [BYL4007](#byl4007) | Error | Literal effect, and a parameter already named effect |
 | [BYL4008](#byl4008) | Error | Effect from an Arm expression |
-| [BYL4009](#byl4009) | Warning | DateTime parameter |
-| [BYL4010](#byl4010) | Warning | Append details are an array |
+| [BYL4009](#byl4009) | Information | DateTime parameter |
+| [BYL4010](#byl4010) | Information | Append details are an array |
 | [BYL4011](#byl4011) | Error | Definition group option EPAC doesn't allow |
 | [BYL4012](#byl4012) | Error | Plain JSON needs the definition scope |
 | [BYL4013](#byl4013) | Error | PolicyVersion in EPAC output |
@@ -110,7 +110,7 @@ See [ADR-0023](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL4009
 
-**DateTime parameter** (warning)
+**DateTime parameter** (information)
 
 Azure accepts DateTime parameters, but EPAC's schema doesn't list the type, so editors that validate against it will flag the file. EPAC still deploys it.
 
@@ -120,7 +120,7 @@ See [ADR-0023](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL4010
 
-**Append details are an array** (warning)
+**Append details are an array** (information)
 
 Azure requires Append's details to be an array, and EPAC deploys them as written, but EPAC's schema says details is an object, so editors that validate against it will flag the file.
 

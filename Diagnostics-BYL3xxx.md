@@ -67,19 +67,19 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3082](#byl3082) | Warning | Tag added with Append |
 | [BYL3083](#byl3083) | Warning | Appended field not checked |
 | [BYL3090](#byl3090) | Warning | IfNotExists on the resource itself needs its name |
-| [BYL3091](#byl3091) | Warning | AuditIfNotExists on the resource itself |
+| [BYL3091](#byl3091) | Information | AuditIfNotExists on the resource itself |
 | [BYL3092](#byl3092) | Warning | Option ignored for a child resource |
 | [BYL3093](#byl3093) | Error | Value passed to a template parameter that doesn't exist |
 | [BYL3094](#byl3094) | Error | Required template parameter not passed |
 | [BYL3095](#byl3095) | Error | -EvaluationDelay parameter with values Azure doesn't accept |
-| [BYL3096](#byl3096) | Warning | AuditIfNotExists with roles |
+| [BYL3096](#byl3096) | Information | AuditIfNotExists with roles |
 | [BYL3100](#byl3100) | Error | Count compared with something other than a whole number |
 | [BYL3101](#byl3101) | Error | Count -Value with a parameter that isn't an Array |
 | [BYL3110](#byl3110) | Error | Reference ID used twice |
 | [BYL3111](#byl3111) | Error | Invalid PolicyDefinition -Id |
 | [BYL3112](#byl3112) | Error | Definition group declared twice |
 | [BYL3113](#byl3113) | Error | Member in an undeclared group |
-| [BYL3114](#byl3114) | Warning | Definition group with no members |
+| [BYL3114](#byl3114) | Information | Definition group with no members |
 | [BYL3115](#byl3115) | Error | Initiative too large |
 | [BYL3120](#byl3120) | Error | Member policy not in the build |
 | [BYL3121](#byl3121) | Error | Value passed to a parameter the policy doesn't have |
@@ -796,7 +796,7 @@ See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3091
 
-**AuditIfNotExists on the resource itself** (warning)
+**AuditIfNotExists on the resource itself** (information)
 
 AuditIfNotExists checks the resource being evaluated, not a related one. Learn suggests the Audit effect for this, which is simpler and evaluated straight away.
 
@@ -853,7 +853,7 @@ See [ADR-0030](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3096
 
-**AuditIfNotExists with roles** (warning)
+**AuditIfNotExists with roles** (information)
 
 AuditIfNotExists only audits, so Azure doesn't use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.
 
@@ -936,7 +936,7 @@ See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3114
 
-**Definition group with no members** (warning)
+**Definition group with no members** (information)
 
 One or more DefinitionGroups aren't used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.
 
