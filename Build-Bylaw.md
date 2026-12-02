@@ -8,7 +8,7 @@ Compiles *.bylaw.ps1 files to Azure Policy definition files.
 ```
 Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>]
  [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-Settings <String>] [-AliasCachePath <String>]
- [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+ [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors]
  [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
@@ -258,6 +258,25 @@ Aliases:
 Required: False
 Position: Named
 Default value: 0
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -WarningsAsErrors
+Fails the build when a warning that isn't suppressed remains, as an error does, so nothing is
+written.
+Information never fails it.
+"warningsAsErrors": true in bylaw.json does the same for
+every build (ADR-0054).
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

@@ -11,6 +11,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5005](#byl5005) | Error | Setting needs a path |
 | [BYL5006](#byl5006) | Error | Invalid definition scope |
 | [BYL5007](#byl5007) | Error | Unknown output format |
+| [BYL5008](#byl5008) | Error | Invalid suppress or warningsAsErrors |
 | [BYL5010](#byl5010) | Error | The file failed |
 | [BYL5011](#byl5011) | Error | The file wrote an error |
 | [BYL5012](#byl5012) | Error | The file could not be compiled |
@@ -20,6 +21,9 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5030](#byl5030) | Warning | Output file not produced by this build |
 | [BYL5040](#byl5040) | Error | Path not found |
 | [BYL5041](#byl5041) | Error | Output folder can't be used |
+| [BYL5050](#byl5050) | Warning | bylaw-suppress comment that can't apply |
+| [BYL5051](#byl5051) | Information | bylaw-suppress comment that suppressed nothing |
+| [BYL5052](#byl5052) | Warning | Error named in a suppression |
 
 ## BYL5001
 
@@ -99,6 +103,27 @@ For example:
 ```
 
 See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0011-output-formats-and-layout.md).
+
+## BYL5008
+
+**Invalid suppress or warningsAsErrors** (error)
+
+suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors is true or false (ADR-0054). A code that isn't a Bylaw code, or one without a reason, is an error, so a suppression always says why.
+
+**To fix it:** Give each code its reason, and warningsAsErrors a boolean.
+
+For example:
+
+```powershell
+{
+  "suppress": {
+    "BYL3029": "Parameters are kept for assignments that set them."
+  },
+  "warningsAsErrors": true
+}
+```
+
+See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).
 
 ## BYL5010
 
@@ -187,3 +212,40 @@ An output folder given to Build-Bylaw or ConvertTo-Bylaw, with -OutputPath, -Ini
 **To fix it:** Give a folder, or the path of one to create, on a drive that exists. A relative path is relative to the current location.
 
 See [ADR-0013](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0013-discovery-by-convention.md).
+
+## BYL5050
+
+**bylaw-suppress comment that can't apply** (warning)
+
+A # bylaw-suppress comment has no reason, names something that isn't a Bylaw diagnostic code, or has no line of code after it to apply to, so it suppresses nothing (ADR-0054).
+
+**To fix it:** Write the codes, a colon, then the reason, at the end of the line the diagnostic points to, or on its own line directly above it.
+
+For example:
+
+```powershell
+# bylaw-suppress BYL3041: denies every public IP address, by design
+Resource 'Microsoft.Network/publicIPAddresses'
+```
+
+See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).
+
+## BYL5051
+
+**bylaw-suppress comment that suppressed nothing** (information)
+
+A # bylaw-suppress comment named a code that didn't occur at the line it applies to, in a build where every file compiled. The diagnostic may have been fixed, or the comment may be on the wrong line. Information, so a stale comment is found without failing anything (ADR-0054).
+
+**To fix it:** Remove the comment, or move it to the line the diagnostic points to, or the line above it.
+
+See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).
+
+## BYL5052
+
+**Error named in a suppression** (warning)
+
+A # bylaw-suppress comment or bylaw.json's suppress names an error that occurred. An error is something Azure rejects or Bylaw can't compile, so it is always reported, and the build fails (ADR-0054).
+
+**To fix it:** Fix the error, and remove its code from the suppression.
+
+See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).
