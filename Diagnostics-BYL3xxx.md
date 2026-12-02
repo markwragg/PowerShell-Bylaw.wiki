@@ -92,6 +92,9 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3128](#byl3128) | Warning | Initiative parameter allows any value |
 | [BYL3129](#byl3129) | Warning | -Version on a member from the build |
 | [BYL3130](#byl3130) | Error | Invalid Param -Length |
+| [BYL3140](#byl3140) | Warning | substring() without a length check |
+| [BYL3141](#byl3141) | Warning | Compared value is only tryGet() |
+| [BYL3142](#byl3142) | Warning | Identity claim read directly |
 
 ## BYL3001
 
@@ -1061,3 +1064,51 @@ Count -Value (Param NamePatterns) -Name pattern -Where { Field name | Must -BeLi
 ```
 
 See [ADR-0020](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0020-arm-expression-helpers.md).
+
+## BYL3140
+
+**substring() without a length check** (warning)
+
+An expression takes substring() of a value that isn't a literal, such as a field or a parameter. substring() fails when the value is shorter than the range, and Learn says a failed evaluation is an implicit deny, so every request with a shorter value is blocked, whether the policy meant to block it or not. A substring() inside an if() whose test uses length() is taken to be guarded. Follows azure-policy-linter's unguarded-substring-function.
+
+**To fix it:** Check the length first, and use the whole value when it's shorter.
+
+For example:
+
+```powershell
+Arm "[if(greaterOrEquals(length(field('name')), 3), substring(field('name'), 0, 3), field('name'))]" | Must -Be 'abc'
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3141
+
+**Compared value is only tryGet()** (warning)
+
+The value a field or expression is compared with is a tryGet() call and nothing else. tryGet() is null when the property is missing, comparing with null fails evaluation, and a failed evaluation denies the request. tryGet() as the subject of a value condition isn't reported: the equality and text operators, such as equals, in, like and contains, treat a null subject as an empty string. Follows azure-policy-linter's unguarded-tryget-operator-value.
+
+**To fix it:** Give it a fallback with coalesce(), one no real value matches.
+
+For example:
+
+```powershell
+Field name | Must -Be (Arm "[coalesce(tryGet(field('tags'), 'owner'), '')]")
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3142
+
+**Identity claim read directly** (warning)
+
+An expression reads a claim of requestContext().identity directly, as requestContext().identity.appid or requestContext().identity['...']. A claim isn't in every token, reading a missing one fails evaluation, and a failed evaluation denies the request. Follows azure-policy-linter's unguarded-request-context-identity-access.
+
+**To fix it:** Read it with tryGet(), which is null for a missing claim, and coalesce() for a fallback.
+
+For example:
+
+```powershell
+Arm "[coalesce(tryGet(requestContext().identity, 'appid'), '')]" | Must -BeIn (Param AllowedClientAppIds)
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
