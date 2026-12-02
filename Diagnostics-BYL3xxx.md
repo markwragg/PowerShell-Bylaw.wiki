@@ -95,6 +95,10 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3140](#byl3140) | Warning | substring() without a length check |
 | [BYL3141](#byl3141) | Warning | Compared value is only tryGet() |
 | [BYL3142](#byl3142) | Warning | Identity claim read directly |
+| [BYL3143](#byl3143) | Warning | VM OS type tested on creation |
+| [BYL3144](#byl3144) | Warning | siteConfig setting required without -IfPresent |
+| [BYL3145](#byl3145) | Warning | NSG security rules checked one way only |
+| [BYL3146](#byl3146) | Warning | App Service setting checked one way only |
 
 ## BYL3001
 
@@ -1110,5 +1114,57 @@ For example:
 ```powershell
 Arm "[coalesce(tryGet(requestContext().identity, 'appid'), '')]" | Must -BeIn (Param AllowedClientAppIds)
 ```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3143
+
+**VM OS type tested on creation** (warning)
+
+The rule tests Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType, which Azure sets only after the VM is created. A request to create a VM doesn't have it, so an Audit, Deny, Append or Modify policy that depends on it doesn't act on new VMs as intended. Compliance of existing VMs is right. AuditIfNotExists and DeployIfNotExists evaluate after creation, so they aren't reported. Follows azure-policy-linter's vm-os-type-field-alias.
+
+**To fix it:** Identify the OS from the request: osProfile.linuxConfiguration or osProfile.windowsConfiguration exists, or the image, with Microsoft.Compute/imagePublisher, imageOffer, imageSku or imageId.
+
+For example:
+
+```powershell
+When { Field osProfile.linuxConfiguration | Must -Exist }
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3144
+
+**siteConfig setting required without -IfPresent** (warning)
+
+A Require statement checks an App Service siteConfig setting, Microsoft.Web/sites/siteConfig.* or its slots equivalent, so a missing value is a violation (ADR-0004). Azure returns some siteConfig settings as null when it reads an app, and a request can leave a setting out without changing it, so the policy reports or blocks apps whose setting is in fact compliant. Follows azure-policy-linter's app-service-config-field-alias.
+
+**To fix it:** Add -IfPresent, so only a value that is set is checked, and check the setting through Microsoft.Web/sites/config too, which reports it reliably.
+
+For example:
+
+```powershell
+Field siteConfig.ftpsState | Must -BeIn 'FtpsOnly', 'Disabled' -IfPresent
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3145
+
+**NSG security rules checked one way only** (warning)
+
+A security rule can be created or changed in a network security group's securityRules property, which Azure evaluates against Microsoft.Network/networkSecurityGroups, or on its own, as a Microsoft.Network/networkSecurityGroups/securityRules resource, which it evaluates only against that type. The policy checks one of the two, and no policy in the build checks the other, so rules made the other way aren't checked. It is checked across the build, so a policy whose partner is in another file isn't reported. A count of the rules alone, with no condition on them, is about the group and isn't reported. Follows azure-policy-linter's nsg-security-rule-parent-only-enforcement and nsg-security-rule-child-only-enforcement.
+
+**To fix it:** Add a policy for the other type, as the network-deny-inbound-from-internet example does.
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3146
+
+**App Service setting checked one way only** (warning)
+
+An App Service setting can be changed in the app's siteConfig, which Azure evaluates against Microsoft.Web/sites, or through the app's Microsoft.Web/sites/config resource, which it evaluates only against that type. The same goes for slots. The policy checks the setting one way, and no policy in the build checks the same setting the other way. Only settings with an alias both ways are reported. It is checked across the build, so a policy whose partner is in another file isn't reported. Follows azure-policy-linter's app-service-config-field-alias.
+
+**To fix it:** Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.
 
 See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
