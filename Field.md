@@ -7,7 +7,7 @@ Modify to an operation.
 ## SYNTAX
 
 ```
-Field [-Name] <String> [-AllowUnknownAlias] [<CommonParameters>]
+Field [-Name] <String> [-AllowUnknownAlias] [-Resource] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -16,7 +16,8 @@ type, so it becomes Microsoft.Storage/storageAccounts/minimumTlsVersion. Reserve
 need no alias: name, fullName, kind, type, location, id, identity.type,
 identity.userAssignedIdentities, extendedLocation and its name and type, and tags,
 including tags['name']. Inside Each, names
-are relative to the element. A name not in the alias snapshot fails the build with the
+are relative to the element. In a -Where inside Each or a field count, -Resource names a
+field of the resource instead. A name not in the alias snapshot fails the build with the
 closest match, unless -AllowUnknownAlias is used.
 
 ## USED IN
@@ -39,6 +40,14 @@ Field location | Must -BeIn (Param AllowedLocations)
 Field properties.newPreviewSetting -AllowUnknownAlias | Must -Be 'Enabled'
 ```
 
+### Example 4
+```powershell
+Count logs[*] -Where {
+    Field retentionPolicy.enabled | Must -Not -Be 'true'
+    Field storageAccountId -Resource | Must -Not -Exist
+} | Must -BeGreaterOrEqual 1
+```
+
 ## PARAMETERS
 
 ### -Name
@@ -53,6 +62,17 @@ Accept pipeline input: false
 
 ### -AllowUnknownAlias
 Accept an alias that is not in the alias snapshot (ADR-0008).
+
+```yaml
+Type: SwitchParameter
+Required: false
+Position: named
+Accept pipeline input: false
+```
+
+### -Resource
+In a -Where inside Each or a field count: a field of the resource, not of the element
+(ADR-0032).
 
 ```yaml
 Type: SwitchParameter

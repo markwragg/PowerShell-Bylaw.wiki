@@ -65,6 +65,7 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1062](#byl1062) | Error | KeyVaultSecret takes a string, Param or Arm |
 | [BYL1063](#byl1063) | Error | KeyVaultSecret outside Deployment -Parameters |
 | [BYL1064](#byl1064) | Error | Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable |
+| [BYL1065](#byl1065) | Error | Field -Resource outside an element's -Where |
 
 ## BYL1001
 
@@ -840,3 +841,22 @@ PolicyDefinition @{
 ```
 
 See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0033-initiatives.md).
+
+## BYL1065
+
+**Field -Resource outside an element's -Where** (error)
+
+In a -Where inside Each or a field count, field names are relative to the element, and -Resource names a field of the resource instead. Anywhere else, fields already refer to the resource, so -Resource has nothing to change. An Each body holds requirements, which get missing-field guards, and doesn't take -Resource.
+
+**To fix it:** Leave out -Resource. For a field of the resource among an Each's requirements, write the count with Count -Where instead.
+
+For example:
+
+```powershell
+Count logs[*] -Where {
+    Field retentionPolicy.enabled | Must -Not -Be 'true'
+    Field storageAccountId -Resource | Must -Not -Exist
+} | Must -BeGreaterOrEqual 1
+```
+
+See [ADR-0032](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0032-count-expressions.md).
