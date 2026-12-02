@@ -99,6 +99,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3144](#byl3144) | Warning | siteConfig setting required without -IfPresent |
 | [BYL3145](#byl3145) | Warning | NSG security rules checked one way only |
 | [BYL3146](#byl3146) | Warning | App Service setting checked one way only |
+| [BYL3150](#byl3150) | Information | Description repeats the display name |
 
 ## BYL3001
 
@@ -1166,5 +1167,15 @@ See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 An App Service setting can be changed in the app's siteConfig, which Azure evaluates against Microsoft.Web/sites, or through the app's Microsoft.Web/sites/config resource, which it evaluates only against that type. The same goes for slots. The policy checks the setting one way, and no policy in the build checks the same setting the other way. Only settings with an alias both ways are reported. It is checked across the build, so a policy whose partner is in another file isn't reported. Follows azure-policy-linter's app-service-config-field-alias.
 
 **To fix it:** Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3150
+
+**Description repeats the display name** (information)
+
+The description is the display name again, ignoring case and surrounding spaces. The portal shows both, so the description is the place to say what the policy checks and why. Information, so it is shown only with -InformationAction Continue. Follows azure-policy-linter's description-duplicates-display-name.
+
+**To fix it:** Describe what the policy checks and why, or leave Description out.
 
 See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
