@@ -100,6 +100,9 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3145](#byl3145) | Warning | NSG security rules checked one way only |
 | [BYL3146](#byl3146) | Warning | App Service setting checked one way only |
 | [BYL3150](#byl3150) | Information | Description repeats the display name |
+| [BYL3151](#byl3151) | Information | type compared with a broad operator |
+| [BYL3152](#byl3152) | Information | Logical function in a value condition |
+| [BYL3153](#byl3153) | Information | length() of an array alias |
 
 ## BYL3001
 
@@ -1177,5 +1180,47 @@ See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 The description is the display name again, ignoring case and surrounding spaces. The portal shows both, so the description is the place to say what the policy checks and why. Information, so it is shown only with -InformationAction Continue. Follows azure-policy-linter's description-duplicates-display-name.
 
 **To fix it:** Describe what the policy checks and why, or leave Description out.
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3151
+
+**type compared with a broad operator** (information)
+
+The type field is compared with like, match or contains, or their negations. They match by pattern or text, so they can match resource types you didn't mean: contains 'virtualMachines' matches Microsoft.Compute/virtualMachines/extensions too, and like 'Microsoft.Compute/*' every Compute type. That can be what's meant, with Resource *, so it is Information. Follows azure-policy-linter's broad-type-matching-operator.
+
+**To fix it:** Use -Be for one type, or -BeIn with a list.
+
+For example:
+
+```powershell
+When { Field type | Must -BeIn 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' }
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3152
+
+**Logical function in a value condition** (information)
+
+A value condition's expression is and(), or() or not() of other checks. Compliance details then show only its result, not which check failed. if() isn't reported: it is how an expression avoids a failed evaluation, as BYL3140 suggests. Follows azure-policy-linter's logical-functions-in-value-conditions.
+
+**To fix it:** Write each check as its own statement, combined with AllOf or AnyOf, or negated with -Not, unless the function is needed to avoid a failed evaluation.
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3153
+
+**length() of an array alias** (information)
+
+An expression is length() of an array alias, as a value condition, or as what a count of the same array is compared with. Count says the first directly, and a count compared with its array's own length is "every element" or "none", which Each, or a count of the elements that don't match compared with 0, says directly. Follows azure-policy-linter's length-function-on-array-alias and count-less-than-array-length.
+
+**To fix it:** Use Count path[*], with -Where for the elements to count, or Each.
+
+For example:
+
+```powershell
+Count securityRules[*] | Must -BeLessOrEqual 10
+```
 
 See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
