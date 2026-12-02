@@ -10,7 +10,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3004](#byl3004) | Error | Unsupported Mode |
 | [BYL3005](#byl3005) | Error | Invalid Version |
 | [BYL3006](#byl3006) | Error | Metadata key set elsewhere |
-| [BYL3007](#byl3007) | Error | Invalid metadata value |
+| [BYL3007](#byl3007) | Error | Invalid or oversized metadata |
 | [BYL3010](#byl3010) | Error | -Be with a list |
 | [BYL3011](#byl3011) | Error | -BeLike with more than one * |
 | [BYL3012](#byl3012) | Warning | * in -ContainText |
@@ -38,6 +38,8 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3040](#byl3040) | Warning | Tags or location checked with Mode All |
 | [BYL3041](#byl3041) | Warning | Policy has no Require block |
 | [BYL3042](#byl3042) | Error | Policy with no conditions |
+| [BYL3043](#byl3043) | Error | Mode Indexed on resource groups or subscriptions |
+| [BYL3044](#byl3044) | Warning | Mode Indexed with a When on resource groups or subscriptions |
 | [BYL3050](#byl3050) | Error | Too many field counts on one array |
 | [BYL3051](#byl3051) | Error | Rule too large |
 | [BYL3052](#byl3052) | Error | Too many value counts |
@@ -104,7 +106,7 @@ See [ADR-0010](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Missing or long DisplayName** (error)
 
-Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters.
+Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters. Some built-ins have longer ones, but Azure rejects a custom policy or initiative whose display name is over 128 (measured 2026-12-02), so ConvertTo-Bylaw reports such a built-in as BYL6013.
 
 **To fix it:** Add DisplayName to Properties, or shorten it. Put the detail in Description.
 
@@ -114,7 +116,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Description too long** (error)
 
-Azure allows at most 512 characters in a definition's description.
+Azure allows at most 512 characters in a definition's description. It rejects a custom policy or initiative whose description is longer (measured 2026-12-02), though some built-ins are.
 
 **To fix it:** Shorten the Description. Longer guidance can go in Metadata or in your own documentation.
 
@@ -152,11 +154,11 @@ See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3007
 
-**Invalid metadata value** (error)
+**Invalid or oversized metadata** (error)
 
-Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects, and Azure allows at most 1024 characters per value.
+Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects. Azure limits the whole metadata, as emitted with version, category, preview and deprecated, to 65536 bytes, which it counts as two per character of its JSON: 32768 characters. Learn gives 1024 characters per value, but Azure doesn't apply that, and built-ins such as the Guest Configuration baselines go over it (measured 2026-12-02).
 
-**To fix it:** Use strings, numbers, booleans, arrays and hashtables, and keep each value under 1024 characters.
+**To fix it:** Use strings, numbers, booleans, arrays and hashtables, and keep the metadata under 32768 characters as JSON.
 
 ## BYL3010
 
@@ -455,6 +457,26 @@ Without a Require, every resource that matches the resource type and When is non
 Resource * with no When and no Require would match every resource in scope, which is almost never intended and, with Deny, would block every deployment.
 
 **To fix it:** Add a When or Require, or give the policy a resource type.
+
+## BYL3043
+
+**Mode Indexed on resource groups or subscriptions** (error)
+
+Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.
+
+**To fix it:** Use Mode = 'All', which evaluates resource groups and subscriptions.
+
+See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0016-properties-mapping-and-defaults.md).
+
+## BYL3044
+
+**Mode Indexed with a When on resource groups or subscriptions** (warning)
+
+Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.
+
+**To fix it:** Use Mode = 'All', or move the resource group or subscription part into a policy with Mode All.
+
+See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0016-properties-mapping-and-defaults.md).
 
 ## BYL3050
 
