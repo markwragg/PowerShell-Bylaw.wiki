@@ -13,7 +13,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3007](#byl3007) | Error | Invalid metadata value |
 | [BYL3010](#byl3010) | Error | -Be with a list |
 | [BYL3011](#byl3011) | Error | -BeLike with more than one * |
-| [BYL3012](#byl3012) | Error | * in -ContainText |
+| [BYL3012](#byl3012) | Warning | * in -ContainText |
 | [BYL3013](#byl3013) | Warning | Match pattern that looks like a regular expression |
 | [BYL3014](#byl3014) | Error | Text operator needs a string |
 | [BYL3016](#byl3016) | Error | Comparison needs a number, string or date |
@@ -58,6 +58,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3073](#byl3073) | Error | -CascadeBehavior needs Mode Indexed |
 | [BYL3074](#byl3074) | Warning | DenyAction on a type it never applies to |
 | [BYL3075](#byl3075) | Warning | Modify on array elements is in preview |
+| [BYL3076](#byl3076) | Warning | Effect parameter allows Audit or Deny on a policy with details |
 | [BYL3080](#byl3080) | Error | Append on nested array elements |
 | [BYL3081](#byl3081) | Error | Field added twice |
 | [BYL3082](#byl3082) | Warning | Tag added with Append |
@@ -185,11 +186,11 @@ See [ADR-0015](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL3012
 
-*** in -ContainText** (error)
+*** in -ContainText** (warning)
 
-Azure's contains operator doesn't allow wildcards: a * would be looked for literally.
+Azure's contains operator has no wildcards: it looks for a * literally. That's right when the text you're looking for has a * in it, as in a built-in that checks for a literal *, but a * meant as a wildcard matches nothing.
 
-**To fix it:** Remove the *, or use -BeLike for a wildcard match.
+**To fix it:** Use -BeLike for a wildcard match. Leave the * when it's meant literally.
 
 See [ADR-0015](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0015-must-operator-vocabulary.md).
 
@@ -517,7 +518,7 @@ See [ADR-0022](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Modify effect parameter allows an effect Modify can't use** (error)
 
-The effect parameter of a Modify policy can allow Modify, Audit and Disabled. A Modify policy changes the request, so it never denies it.
+The effect parameter of a Modify policy can allow Modify, Audit and Disabled. Another effect with details, such as Append, would find details it can't read. Deny is reported as BYL3076, a warning.
 
 **To fix it:** Remove the other values from -AllowedValues.
 
@@ -636,7 +637,7 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Effect parameter allows an effect the policy can't use** (error)
 
-The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use. The message lists the ones it can.
+The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn't an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.
 
 **To fix it:** Remove the other values from -AllowedValues.
 
@@ -671,6 +672,22 @@ Learn documents Modify's add and addOrReplace on array elements, x[*] and x[*].p
 **To fix it:** Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].
 
 See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0024-modify-effect.md).
+
+## BYL3076
+
+**Effect parameter allows Audit or Deny on a policy with details** (warning)
+
+The effect parameter of a Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction or Manual policy allows Audit or Deny. Azure accepts it: those effects read nothing from details, so an assignment that chooses one audits or denies every resource that matches the policy rule's if, without the details' existence condition, operations or actions. Some built-ins do this on purpose, such as Audit on an AuditIfNotExists policy. Bylaw compiles it as written.
+
+**To fix it:** Remove Audit or Deny from -AllowedValues, unless an assignment should audit or deny everything the policy applies to.
+
+For example:
+
+```powershell
+Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotExists
+```
+
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
 
 ## BYL3080
 
