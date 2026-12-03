@@ -8,7 +8,7 @@ Compiles *.bylaw.ps1 files to Azure Policy definition files.
 ```
 Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>]
  [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-SettingsPath <String>] [-AliasCachePath <String>]
- [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors]
+ [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors] [-Restricted]
  [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
@@ -34,6 +34,8 @@ progress bar counts the files done; $ProgressPreference = 'SilentlyContinue' hid
 Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
 permissions.
 Don't build files you don't trust.
+To build files you don't control, such as
+those in a pull request, use -Restricted, which runs only Bylaw's keywords (ADR-0047).
 
 ## EXAMPLES
 
@@ -44,10 +46,17 @@ Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
 
 ### EXAMPLE 2
 ```
+Build-Bylaw -Path ./policies -OutputPath ./out -Restricted
+```
+
+Builds a pull request's files without running anything but Bylaw's keywords.
+
+### EXAMPLE 3
+```
 Build-Bylaw -Path ./policies/storage.bylaw.ps1 -PassThru | Select-Object Name, Json
 ```
 
-### EXAMPLE 3
+### EXAMPLE 4
 ```
 Get-ChildItem ./policies -Filter *.bylaw.ps1 -Recurse | Build-Bylaw -OutputPath ./out
 ```
@@ -56,7 +65,7 @@ Builds the files Get-ChildItem finds.
 Piped files are compiled together, as one build, so
 names are checked for clashes across all of them and initiatives can include their policies.
 
-### EXAMPLE 4
+### EXAMPLE 5
 ```
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions -Format Epac
 ```
@@ -273,6 +282,29 @@ written.
 Information never fails it.
 "warningsAsErrors": true in bylaw.json does the same for
 every build (ADR-0054).
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Restricted
+Compiles only files made of Bylaw's keywords, literals, hashtables, arrays and variables
+assigned those, for pipelines that build files they can't trust (ADR-0047).
+Each file is
+checked before any of it runs, and one that uses anything else, such as a loop, a function or
+another command, fails with BYL1068 at its line and doesn't run.
+Keywords read template files
+only from under the project root: the folder holding bylaw.json, or the folder being built.
+"restricted": true in bylaw.json does the same for every build, and nothing in a file or in
+bylaw.json turns it off.
 
 ```yaml
 Type: SwitchParameter

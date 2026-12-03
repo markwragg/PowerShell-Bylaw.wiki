@@ -11,7 +11,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5005](#byl5005) | Error | Setting needs a path |
 | [BYL5006](#byl5006) | Error | Invalid definition scope |
 | [BYL5007](#byl5007) | Error | Unknown output format |
-| [BYL5008](#byl5008) | Error | Invalid suppress or warningsAsErrors |
+| [BYL5008](#byl5008) | Error | Invalid suppress, warningsAsErrors, restricted or provenance |
 | [BYL5010](#byl5010) | Error | The file failed |
 | [BYL5011](#byl5011) | Error | The file wrote an error |
 | [BYL5012](#byl5012) | Error | The file could not be compiled |
@@ -106,11 +106,11 @@ See [ADR-0011](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 ## BYL5008
 
-**Invalid suppress or warningsAsErrors** (error)
+**Invalid suppress, warningsAsErrors, restricted or provenance** (error)
 
-suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors is true or false (ADR-0054). A code that isn't a Bylaw code, or one without a reason, is an error, so a suppression always says why.
+suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors, restricted and provenance are true or false (ADR-0054, ADR-0047, ADR-0019). A code that isn't a Bylaw code, or one without a reason, is an error, so a suppression always says why.
 
-**To fix it:** Give each code its reason, and warningsAsErrors a boolean.
+**To fix it:** Give each code its reason, and warningsAsErrors, restricted and provenance a boolean.
 
 For example:
 

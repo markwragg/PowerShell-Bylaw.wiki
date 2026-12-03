@@ -68,6 +68,8 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1065](#byl1065) | Error | Field -Resource outside an element's -Where |
 | [BYL1066](#byl1066) | Error | Invalid Kubernetes options |
 | [BYL1067](#byl1067) | Error | Invalid Kubernetes template or mutation file |
+| [BYL1068](#byl1068) | Error | Not allowed in restricted mode |
+| [BYL1069](#byl1069) | Error | Nested too deeply for restricted mode |
 
 ## BYL1001
 
@@ -579,7 +581,7 @@ See [ADR-0031](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Invalid deployment template** (error)
 
-The template file couldn't be found or read as JSON, it isn't an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy.
+The template file couldn't be found or read as JSON, it isn't an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy. In restricted mode, a template file outside the project root, the folder holding bylaw.json or the folder being built, can't be read, even through a link (ADR-0047).
 
 **To fix it:** Check the path, which is relative to the .bylaw.ps1 file, and the JSON. Pass policy values with -Parameters, and use them in the template as [parameters('name')].
 
@@ -883,8 +885,44 @@ See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Invalid Kubernetes template or mutation file** (error)
 
-A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).
+A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051). In restricted mode, a file outside the project root, the folder holding bylaw.json or the folder being built, can't be read, even through a link (ADR-0047).
 
-**To fix it:** Correct the path, or give the file of the kind the option takes.
+**To fix it:** Correct the path, or give the file of the kind the option takes. In restricted mode, keep the file under the project root.
 
 See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
+
+## BYL1068
+
+**Not allowed in restricted mode** (error)
+
+Restricted mode, turned on by Build-Bylaw -Restricted or "restricted": true in bylaw.json, compiles only files made of Bylaw's keywords called by name, numbers and strings that don't expand, $true, $false and $null, hashtables, [ordered] hashtables, arrays, variables assigned those, keyword calls in parentheses such as (Param Effect), and script blocks holding the same. The file used something else, such as a function, a loop, an if, another command, a method call, an operator, a cast, a string that expands a variable, or an automatic variable. Every such construct is reported at its line before anything in the file runs, and the file doesn't run (ADR-0047).
+
+**To fix it:** Write the value out, or generate a plain .bylaw.ps1 file from a script and build that. A file that needs loops, helpers or data files can be built without -Restricted, in a stage of the pipeline you trust.
+
+For example:
+
+```powershell
+$locations = 'uksouth', 'ukwest'
+
+Policy 'allowed-locations' {
+    Properties @{ DisplayName = 'Resources must be in an allowed location'; Mode = 'Indexed' }
+    Resource * {
+        Require 'An allowed location' {
+            Field location | Must -BeIn $locations
+        }
+    }
+    Effect Deny
+}
+```
+
+See [ADR-0047](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0047-restricted-mode.md).
+
+## BYL1069
+
+**Nested too deeply for restricted mode** (error)
+
+In restricted mode, hashtables, arrays, parentheses and script blocks can be nested 64 deep, so a file can't exhaust the stack while it's checked or run. Real policies nest far less: no file in Bylaw's repository, including the 193 converted from the Azure Landing Zones Library, nests more than 10 deep (ADR-0047).
+
+**To fix it:** Flatten the value, for example by assigning inner parts to variables first.
+
+See [ADR-0047](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0047-restricted-mode.md).
