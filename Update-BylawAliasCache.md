@@ -60,6 +60,9 @@ Accept wildcard characters: False
 ### -ResourceType
 Only include these resource types, e.g.
 'Microsoft.Storage/storageAccounts'.
+The cache
+records what it covers, so Bylaw uses it for these types and the bundled snapshot for every
+other (ADR-0008).
 
 ```yaml
 Type: String[]
@@ -76,6 +79,9 @@ Accept wildcard characters: False
 ### -Namespace
 Only include these resource provider namespaces, e.g.
 'Microsoft.Storage'.
+The cache records
+what it covers, so Bylaw uses it for these namespaces and the bundled snapshot for every
+other (ADR-0008).
 
 ```yaml
 Type: String[]

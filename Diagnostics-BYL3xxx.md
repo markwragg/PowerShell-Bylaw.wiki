@@ -35,6 +35,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3034](#byl3034) | Error | Tag name parameter isn't a String |
 | [BYL3035](#byl3035) | Warning | Empty allowed values |
 | [BYL3036](#byl3036) | Warning | Schema on a parameter that isn't an Object |
+| [BYL3037](#byl3037) | Information | Parameter name starts with an acronym |
 | [BYL3040](#byl3040) | Warning | Tags or location checked with Mode All |
 | [BYL3041](#byl3041) | Warning | Policy has no Require block |
 | [BYL3042](#byl3042) | Error | Policy with no conditions |
@@ -446,6 +447,22 @@ A parameter's Schema is a JSON Schema that Azure checks the assigned value again
 **To fix it:** Declare the parameter with -Type Object, or remove the Schema.
 
 See [ADR-0021](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0021-parameter-usage-validation.md).
+
+## BYL3037
+
+**Parameter name starts with an acronym** (information)
+
+A parameter's JSON name is its name with only the first letter lower-cased, so a name that starts with two capitals, such as VMSku, is emitted as vMSku.
+
+**To fix it:** To emit the name exactly as written, set JsonName to it as well. JsonName is emitted as given, so it can also be any other name you want in the JSON, such as vmSku.
+
+For example:
+
+```powershell
+Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
+```
+
+See [ADR-0018](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0018-parameter-name-casing.md).
 
 ## BYL3040
 
