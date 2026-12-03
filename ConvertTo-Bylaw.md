@@ -7,8 +7,9 @@ to the same definition.
 ## SYNTAX
 
 ```
-ConvertTo-Bylaw [[-Path] <String[]>] [-InputObject <Object>] [-OutputPath <String>] [-Force] [-PassThru]
- [-AliasCachePath <String>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ConvertTo-Bylaw [[-Path] <String[]>] [-InputObject <Object>] [-OutputPath <String>] [-Name <String>] [-Force]
+ [-PassThru] [-AliasCachePath <String>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -27,7 +28,7 @@ has no descriptions: rename them to say what they require.
 A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
 code, so the others still convert; use -ErrorAction Stop to stop at the first.
 A definition
-without a name is named after its file, with a warning.
+without a name is named after its file, with a warning, or after -Name.
 Use -Verbose to list the files written.
 Each error and warning is shown as a block with a link to its page on the documentation
 site, and a run ends with one line saying how many definitions converted.
@@ -48,6 +49,8 @@ It is proved as other conversions are, inside a definition
 with stand-ins you never see.
 Its result has Partial set, and it isn't a file Build-Bylaw can
 build, so it is returned, not written, even with -OutputPath (BYL6015).
+So is a rule
+wrapped only in policyRule, as in Microsoft Learn's examples, when it is piped without -Name.
 
 Initiatives convert too.
 In EPAC, a member referenced by policyDefinitionName becomes
@@ -95,9 +98,17 @@ Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
 
 Converts JSON from the pipeline.
 Without a file, a definition without a name can't be named
-after it, so it is reported.
+after it, so it is reported: give it one with -Name.
 
 ### EXAMPLE 6
+```
+Get-Content ./learn-example.json -Raw | ConvertTo-Bylaw -Name 'allowed-locations'
+```
+
+Converts a definition without a name, such as one copied from Microsoft Learn, to a whole
+file named allowed-locations.
+
+### EXAMPLE 7
 ```
 '{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
 ```
@@ -160,6 +171,28 @@ When it is inside a folder
 given to -Path, its files aren't read as input.
 Two definitions that would write the same
 file are reported as BYL6011, and only the first is written.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Name
+The name for a definition that has none, such as one copied from Microsoft Learn, in place
+of its file's name, so the result is a whole file.
+It takes one input, and it only fills a
+gap: a definition with a name of its own fails with BYL6002.
+A name Bylaw doesn't allow
+(ADR-0010) fails before anything is converted.
+With a rule on its own, nothing is named, so
+it has no effect on the result.
 
 ```yaml
 Type: String
