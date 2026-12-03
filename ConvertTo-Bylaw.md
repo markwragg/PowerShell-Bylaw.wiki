@@ -40,6 +40,15 @@ Every effect converts, with its details.
 A DeployIfNotExists template is written beside the
 file, as templates/\<name\>.json, and returned in the result's Templates.
 
+A policy rule on its own, { "if": ..., "then": ...
+}, given directly rather than found in a
+folder, converts to the part of a file a rule is: its Resource block and effect, for a quick
+look at how a rule reads in Bylaw.
+It is proved as other conversions are, inside a definition
+with stand-ins you never see.
+Its result has Partial set, and it isn't a file Build-Bylaw can
+build, so it is returned, not written, even with -OutputPath (BYL6015).
+
 Initiatives convert too.
 In EPAC, a member referenced by policyDefinitionName becomes
 PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
@@ -87,6 +96,13 @@ Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
 Converts JSON from the pipeline.
 Without a file, a definition without a name can't be named
 after it, so it is reported.
+
+### EXAMPLE 6
+```
+'{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
+```
+
+Shows how a rule on its own reads in Bylaw: its Resource block and effect.
 
 ## PARAMETERS
 

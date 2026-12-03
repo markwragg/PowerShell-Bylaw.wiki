@@ -18,12 +18,13 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6012](#byl6012) | Warning | Policy with no mode converted as Indexed |
 | [BYL6013](#byl6013) | Error | Definition breaks a Bylaw check |
 | [BYL6014](#byl6014) | Error | Parameter key Azure doesn't have |
+| [BYL6015](#byl6015) | Warning | Rule on its own returned, not written |
 
 ## BYL6001
 
 **Input isn't a policy definition** (error)
 
-The input isn't valid JSON, or isn't a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }), a parameters map, or a list of an initiative's members or groups, such as Community-Policy's azurepolicy.rules.json, azurepolicy.parameters.json, azurepolicyset.definitions.json and azurepolicyset.groups.json, is only part of a definition, and an ARM deployment template, such as one ConvertTo-Bylaw writes to templates, isn't a definition: each is skipped when found in a folder or piped from Get-ChildItem, and reported when given on its own.
+The input isn't valid JSON, or isn't a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A parameters map, or a list of an initiative's members or groups, such as Community-Policy's azurepolicy.parameters.json, azurepolicyset.definitions.json and azurepolicyset.groups.json, is only part of a definition, and an ARM deployment template, such as one ConvertTo-Bylaw writes to templates, isn't a definition: each is skipped when found in a folder or piped from Get-ChildItem, and reported when given on its own. A bare policy rule ({ if, then }), such as azurepolicy.rules.json, is skipped when found too, but given on its own it converts to its Resource block and effect (BYL6015).
 
 **To fix it:** Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC's .jsonc files. For a file that is part of a definition, convert the full definition it comes from, such as the azurepolicy.json or azurepolicyset.json beside it. For a deployment template, convert the policy that deploys it.
 
@@ -172,5 +173,32 @@ See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 A parameter in the definition has a key a policy parameter doesn't have, such as minValue or maxValue, which come from ARM template parameters. A policy or initiative parameter takes type, metadata, defaultValue, allowedValues and schema, and Azure rejects a definition with any other key: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'", in every API version (measured 2026-12-02). So there is nothing faithful to convert, and nothing was written.
 
 **To fix it:** Remove the keys from the definition: Azure rejects them rather than ignoring them. To limit a number, use allowedValues, or check the value in the rule. Then convert it again.
+
+See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6015
+
+**Rule on its own returned, not written** (warning)
+
+The input is a policy rule on its own, { "if": ..., "then": ... }, which converts to the part of a file a rule is: its Resource block and effect. That isn't a file Build-Bylaw can build, since a Resource outside a Policy is an error, so with -OutputPath it is returned rather than written, with Partial set on the result.
+
+**To fix it:** Use the returned Script to see how the rule reads in Bylaw. To write a file, put it in a Policy block with Properties, or convert the whole definition the rule comes from.
+
+For example:
+
+```powershell
+Policy 'deny-non-network-resources' {
+    Properties @{ DisplayName = 'Only network resources in network resource groups' }
+
+    Resource * {
+        When { Arm '[resourceGroup().name]' | Must -BeLike '*netrg' }
+        Require 'type is like Microsoft.Network/*' {
+            Field type | Must -BeLike 'Microsoft.Network/*'
+        }
+    }
+
+    Effect Deny
+}
+```
 
 See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
