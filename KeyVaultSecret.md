@@ -6,7 +6,7 @@ A Key Vault secret passed to a DeployIfNotExists template parameter, e.g. a pass
 ## SYNTAX
 
 ```
-KeyVaultSecret [-VaultId] <Object> [-SecretName] <Object> [[-SecretVersion] <Object>] [<CommonParameters>]
+KeyVaultSecret -VaultId <Object> -SecretName <Object> [-SecretVersion <Object>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -45,7 +45,7 @@ The vault's resource ID: a string, Param or Arm.
 ```yaml
 Type: Object
 Required: true
-Position: 1
+Position: named
 Accept pipeline input: false
 ```
 
@@ -55,7 +55,7 @@ The secret's name: a string, Param or Arm.
 ```yaml
 Type: Object
 Required: true
-Position: 2
+Position: named
 Accept pipeline input: false
 ```
 
@@ -65,6 +65,6 @@ The secret's version: a string, Param or Arm. Without it, the current version.
 ```yaml
 Type: Object
 Required: false
-Position: 3
+Position: named
 Accept pipeline input: false
 ```

@@ -1,13 +1,14 @@
 # Update-BylawAliasCache
 
 ## SYNOPSIS
-Refreshes the Azure Policy alias snapshot that Bylaw validates field names against.
+Writes your alias cache: a fresh Azure Policy alias snapshot, which Bylaw then validates
+field names against in place of the snapshot bundled with the module.
 
 ## SYNTAX
 
 ```
-Update-BylawAliasCache [[-OutputPath] <String>] [[-ResourceType] <String[]>] [[-Namespace] <String[]>]
- [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Update-BylawAliasCache [[-OutputPath] <String>] [-ResourceType <String[]>] [-Namespace <String[]>] [-PassThru]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -20,8 +21,10 @@ Requires Az.Resources and a signed-in context (Connect-AzAccount).
 Compiling policies never
 needs Az; it uses the snapshot offline (ADR-0008).
 
-By default the snapshot is written to the user cache ($HOME/.bylaw/aliases.json), which
-Build-Bylaw uses in preference to the snapshot bundled with the module.
+By default the alias cache is $HOME/.bylaw/aliases.json, which Build-Bylaw, ConvertTo-Bylaw
+and Get-BylawAlias use in preference to the bundled snapshot.
+-OutputPath writes it
+elsewhere, such as beside your policies, for -AliasCachePath or aliasCache in bylaw.json.
 
 ## EXAMPLES
 
@@ -39,8 +42,8 @@ Update-BylawAliasCache -ResourceType 'Microsoft.Storage/storageAccounts' -Output
 ## PARAMETERS
 
 ### -OutputPath
-Where to write the snapshot.
-Defaults to the user cache.
+Where to write the alias cache.
+Defaults to $HOME/.bylaw/aliases.json.
 
 ```yaml
 Type: String
@@ -64,7 +67,7 @@ Parameter Sets: (All)
 Aliases:
 
 Required: False
-Position: 2
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
@@ -80,7 +83,7 @@ Parameter Sets: (All)
 Aliases:
 
 Required: False
-Position: 3
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

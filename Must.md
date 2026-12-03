@@ -6,8 +6,8 @@ Asserts the compliant state of the piped field. Exactly one operator per Must.
 ## SYNTAX
 
 ```
-Must [[-InputObject] <Object>] [[-Be] <Object>] [[-BeIn] <Object[]>] [[-BeLike] <Object>] [[-Match] <Object>] [[-MatchCase] <Object>] [[-ContainText] <Object>] [[-ContainKey] <Object>] [-Exist] [[-BeG
-reaterThan] <Object>] [[-BeGreaterOrEqual] <Object>] [[-BeLessThan] <Object>] [[-BeLessOrEqual] <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
+Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist] [-BeGreaterThan <Objec
+t>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
 ```
 
 ## USED IN
@@ -30,6 +30,8 @@ Each networkAcls.ipRules[*] { Field value | Must -Not -Be '0.0.0.0/0' }
 Field minimumTlsVersion | Must -BeIn 'TLS1_2', 'TLS1_3' -IfPresent
 ```
 
+Every operator is named, as in Field x | Must -Be 'y': none takes a position.
+
 ## PARAMETERS
 
 ### -InputObject
@@ -38,7 +40,7 @@ What is tested: a Field, Tag, Element, Count or value, piped to Must.
 ```yaml
 Type: Object
 Required: false
-Position: 1
+Position: named
 Accept pipeline input: true (ByValue)
 ```
 
@@ -48,7 +50,7 @@ Compliant when the value equals this. Emits equals; the violation is notEquals.
 ```yaml
 Type: Object
 Required: false
-Position: 2
+Position: named
 Accept pipeline input: false
 ```
 
@@ -58,7 +60,7 @@ Compliant when the value is one of these. Emits in; the violation is notIn.
 ```yaml
 Type: Object[]
 Required: false
-Position: 3
+Position: named
 Accept pipeline input: false
 ```
 
@@ -68,7 +70,7 @@ Compliant when the value matches this wildcard pattern, with at most one *. Emit
 ```yaml
 Type: Object
 Required: false
-Position: 4
+Position: named
 Accept pipeline input: false
 ```
 
@@ -79,7 +81,7 @@ character), ignoring case. Emits matchInsensitively.
 ```yaml
 Type: Object
 Required: false
-Position: 5
+Position: named
 Accept pipeline input: false
 ```
 
@@ -89,7 +91,7 @@ As -Match, but case-sensitive. Emits match.
 ```yaml
 Type: Object
 Required: false
-Position: 6
+Position: named
 Accept pipeline input: false
 ```
 
@@ -99,7 +101,7 @@ Compliant when the value contains this text. Emits contains.
 ```yaml
 Type: Object
 Required: false
-Position: 7
+Position: named
 Accept pipeline input: false
 ```
 
@@ -109,7 +111,7 @@ Compliant when the value has this key, such as a tag name. Emits containsKey.
 ```yaml
 Type: Object
 Required: false
-Position: 8
+Position: named
 Accept pipeline input: false
 ```
 
@@ -129,7 +131,7 @@ Compliant when the value is greater than this. Emits greater.
 ```yaml
 Type: Object
 Required: false
-Position: 9
+Position: named
 Accept pipeline input: false
 ```
 
@@ -139,7 +141,7 @@ Compliant when the value is greater than or equal to this. Emits greaterOrEquals
 ```yaml
 Type: Object
 Required: false
-Position: 10
+Position: named
 Accept pipeline input: false
 ```
 
@@ -149,7 +151,7 @@ Compliant when the value is less than this. Emits less.
 ```yaml
 Type: Object
 Required: false
-Position: 11
+Position: named
 Accept pipeline input: false
 ```
 
@@ -159,7 +161,7 @@ Compliant when the value is less than or equal to this. Emits lessOrEquals.
 ```yaml
 Type: Object
 Required: false
-Position: 12
+Position: named
 Accept pipeline input: false
 ```
 

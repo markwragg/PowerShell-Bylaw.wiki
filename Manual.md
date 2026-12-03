@@ -6,7 +6,7 @@ The manual effect: resource owners attest compliance. Use it instead of Effect.
 ## SYNTAX
 
 ```
-Manual [[-DefaultState] <String>] [[-Effect] <Object>] [<CommonParameters>]
+Manual [[-DefaultState] <String>] [-Effect <Object>] [<CommonParameters>]
 ```
 
 ## USED IN
@@ -38,6 +38,6 @@ The effect as a parameter, (Param Effect). Without it, the effect is Manual.
 ```yaml
 Type: Object
 Required: false
-Position: 2
+Position: named
 Accept pipeline input: false
 ```

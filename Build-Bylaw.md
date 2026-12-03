@@ -7,7 +7,7 @@ Compiles *.bylaw.ps1 files to Azure Policy definition files.
 
 ```
 Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>]
- [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-Settings <String>] [-AliasCachePath <String>]
+ [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-SettingsPath <String>] [-AliasCachePath <String>]
  [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors]
  [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
@@ -166,8 +166,12 @@ Accept wildcard characters: False
 
 ### -PassThru
 Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-OutputFile, Json, Warnings.
-Without -OutputPath, compiles in memory and writes nothing.
+OutputFile, Json, Warnings, Information and Suppressed.
+Warnings and Information are
+diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
+suppression hid, with its Reason; each prints as the line the console shows.
+Without
+-OutputPath, compiles in memory and writes nothing.
 
 ```yaml
 Type: SwitchParameter
@@ -181,15 +185,16 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -Settings
+### -SettingsPath
 Path to a bylaw.json settings file.
+-Settings is an alias.
 By default, the nearest bylaw.json at or above -Path
 is used, up to the repository root.
 
 ```yaml
 Type: String
 Parameter Sets: (All)
-Aliases:
+Aliases: Settings
 
 Required: False
 Position: Named
