@@ -103,6 +103,9 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3151](#byl3151) | Information | type compared with a broad operator |
 | [BYL3152](#byl3152) | Information | Logical function in a value condition |
 | [BYL3153](#byl3153) | Information | length() of an array alias |
+| [BYL3160](#byl3160) | Error | Kubernetes without its mode, or its mode without Kubernetes |
+| [BYL3161](#byl3161) | Error | Resource with several types |
+| [BYL3162](#byl3162) | Error | Invalid Resource for a Kubernetes policy |
 
 ## BYL3001
 
@@ -138,11 +141,11 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Unsupported Mode** (error)
 
-Language version 1.0 supports the All and Indexed modes. The resource provider modes, such as Microsoft.Kubernetes.Data, have different rules and effects, which Bylaw doesn't cover yet.
+Bylaw supports the All and Indexed modes, and Microsoft.Kubernetes.Data with the Kubernetes keyword. Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can't use them (ADR-0051).
 
-**To fix it:** Use Mode = 'All' or 'Indexed'.
+**To fix it:** Use Mode = 'All' or 'Indexed', or 'Microsoft.Kubernetes.Data' with Kubernetes.
 
-See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0016-properties-mapping-and-defaults.md).
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
 
 ## BYL3005
 
@@ -1224,3 +1227,47 @@ Count securityRules[*] | Must -BeLessOrEqual 10
 ```
 
 See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3160
+
+**Kubernetes without its mode, or its mode without Kubernetes** (error)
+
+Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword's details mean nothing in another mode (ADR-0051).
+
+**To fix it:** With Kubernetes, set Mode = 'Microsoft.Kubernetes.Data' in Properties. With that mode, use Kubernetes in place of Effect.
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
+
+## BYL3161
+
+**Resource with several types** (error)
+
+Resource takes several types only under Mode = 'Microsoft.Kubernetes.Data', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).
+
+**To fix it:** Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.
+
+For example:
+
+```powershell
+Resource * {
+    When { Field type | Must -BeIn 'Microsoft.Storage/storageAccounts', 'Microsoft.KeyVault/vaults' }
+}
+```
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
+
+## BYL3162
+
+**Invalid Resource for a Kubernetes policy** (error)
+
+Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).
+
+**To fix it:** Name one or both cluster types, and leave out the block.
+
+For example:
+
+```powershell
+Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
+```
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).

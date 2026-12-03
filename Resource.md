@@ -7,7 +7,7 @@ Resource * means no type condition. Every policy has one; the { } block after it
 ## SYNTAX
 
 ```
-Resource [-Type] <String> [[-Body] <ScriptBlock>] [<CommonParameters>]
+Resource [-Type] <String[]> [[-Body] <ScriptBlock>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -51,10 +51,11 @@ DeployIfNotExists policy, whose conditions are in its own block.
 ## PARAMETERS
 
 ### -Type
-The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type.
+The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type. Under
+Mode = 'Microsoft.Kubernetes.Data', one or both cluster types (ADR-0051).
 
 ```yaml
-Type: String
+Type: String[]
 Required: true
 Position: 1
 Accept pipeline input: false

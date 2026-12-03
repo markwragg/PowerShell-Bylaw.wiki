@@ -31,6 +31,7 @@ These pages describe `main`. For the version you have installed, see the [docume
 * [[Element]]
 * [[Field]]
 * [[KeyVaultSecret]]
+* [[Kubernetes]]
 * [[Manual]]
 * [[Modify]]
 * [[Must]]

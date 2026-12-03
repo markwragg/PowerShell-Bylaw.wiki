@@ -17,6 +17,7 @@ Reported when a policy or initiative is checked against the output format, befor
 | [BYL4011](#byl4011) | Error | Definition group option EPAC doesn't allow |
 | [BYL4012](#byl4012) | Error | Plain JSON needs the definition scope |
 | [BYL4013](#byl4013) | Error | PolicyVersion in EPAC output |
+| [BYL4014](#byl4014) | Information | Effect EPAC's schema doesn't list |
 
 ## BYL4001
 
@@ -163,3 +164,13 @@ PolicyVersion is the top-level version of Azure's custom policy versioning, whic
 **To fix it:** Remove PolicyVersion, which leaves Version as metadata.version, or build with -Format PlainJson.
 
 See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0016-properties-mapping-and-defaults.md).
+
+## BYL4014
+
+**Effect EPAC's schema doesn't list** (information)
+
+The effect parameter allows an effect Azure accepts, such as Kubernetes' Mutate or DenyAction's AuditAction, that the EPAC schema's list of effects leaves out, so editors that validate against it will flag the file.
+
+**To fix it:** Nothing is needed: the output is correct for Azure.
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).

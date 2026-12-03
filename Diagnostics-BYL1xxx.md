@@ -66,6 +66,8 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1063](#byl1063) | Error | KeyVaultSecret outside Deployment -Parameters |
 | [BYL1064](#byl1064) | Error | Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable |
 | [BYL1065](#byl1065) | Error | Field -Resource outside an element's -Where |
+| [BYL1066](#byl1066) | Error | Invalid Kubernetes options |
+| [BYL1067](#byl1067) | Error | Invalid Kubernetes template or mutation file |
 
 ## BYL1001
 
@@ -860,3 +862,29 @@ Count logs[*] -Where {
 ```
 
 See [ADR-0032](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0032-count-expressions.md).
+
+## BYL1066
+
+**Invalid Kubernetes options** (error)
+
+Kubernetes takes exactly one of -TemplateUrl or -TemplateFile, a Gatekeeper constraint template, and -MutationUrl or -MutationFile, a Gatekeeper mutation. -Effect is required, since Kubernetes has no effect of its own name: Audit, Deny or Disabled with a template, Mutate or Disabled with a mutation, or a parameter. A URL is https, and -Values is a hashtable (ADR-0051).
+
+**To fix it:** Give one template or mutation, an -Effect it can have, and the other options as the message says.
+
+For example:
+
+```powershell
+Kubernetes -Effect (Param Effect) -TemplateUrl 'https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml' -Kinds @('Pod')
+```
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
+
+## BYL1067
+
+**Invalid Kubernetes template or mutation file** (error)
+
+A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).
+
+**To fix it:** Correct the path, or give the file of the kind the option takes.
+
+See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).

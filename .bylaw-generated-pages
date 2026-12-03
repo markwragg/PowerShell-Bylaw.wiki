@@ -29,6 +29,7 @@ Field
 Get-BylawAlias
 Initiative
 KeyVaultSecret
+Kubernetes
 Manual
 Modify
 Must
