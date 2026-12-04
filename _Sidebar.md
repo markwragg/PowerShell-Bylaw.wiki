@@ -14,6 +14,7 @@ These pages describe `main`. For the version you have installed, see the [docume
 * [[Initiative]]
 * [[Add]]
 * [[AddOrReplace]]
+* [[AddToNetworkGroup]]
 * [[AllOf]]
 * [[AnyOf]]
 * [[Append]]

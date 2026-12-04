@@ -107,6 +107,10 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3160](#byl3160) | Error | Kubernetes without its mode, or its mode without Kubernetes |
 | [BYL3161](#byl3161) | Error | Resource with several types |
 | [BYL3162](#byl3162) | Error | Invalid Resource for a Kubernetes policy |
+| [BYL3163](#byl3163) | Error | AddToNetworkGroup without its mode, or the mode without it |
+| [BYL3164](#byl3164) | Error | Field Microsoft.Network.Data doesn't allow |
+| [BYL3165](#byl3165) | Error | Require under Microsoft.Network.Data |
+| [BYL3166](#byl3166) | Warning | A type a network group can't hold |
 
 ## BYL3001
 
@@ -142,9 +146,9 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Unsupported Mode** (error)
 
-Bylaw supports the All and Indexed modes, and Microsoft.Kubernetes.Data with the Kubernetes keyword. Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can't use them (ADR-0051).
+Bylaw supports the All and Indexed modes, Microsoft.Kubernetes.Data with the Kubernetes keyword, and Microsoft.Network.Data with AddToNetworkGroup (ADR-0056). Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can't use them (ADR-0051).
 
-**To fix it:** Use Mode = 'All' or 'Indexed', or 'Microsoft.Kubernetes.Data' with Kubernetes.
+**To fix it:** Use Mode = 'All' or 'Indexed', 'Microsoft.Kubernetes.Data' with Kubernetes, or 'Microsoft.Network.Data' with AddToNetworkGroup.
 
 See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
 
@@ -707,7 +711,7 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Effect parameter allows an effect the policy can't use** (error)
 
-The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn't an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.
+The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn't an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning, except on a Kubernetes or AddToNetworkGroup policy, whose modes don't support them (ADR-0051, ADR-0056).
 
 **To fix it:** Remove the other values from -AllowedValues.
 
@@ -1288,3 +1292,62 @@ Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/con
 ```
 
 See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
+
+## BYL3163
+
+**AddToNetworkGroup without its mode, or the mode without it** (error)
+
+Mode = 'Microsoft.Network.Data' and AddToNetworkGroup go together. Azure allows the addToNetworkGroup effect in no other mode, and only addToNetworkGroup and Disabled in this one, measured in a sandbox (ADR-0056).
+
+**To fix it:** With AddToNetworkGroup, set Mode = 'Microsoft.Network.Data' in Properties. With that mode, use AddToNetworkGroup in place of Effect.
+
+See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
+
+## BYL3164
+
+**Field Microsoft.Network.Data doesn't allow** (error)
+
+Under Mode = 'Microsoft.Network.Data', a rule can test only id, name, type, location and tags. Azure rejects every alias, and fields such as kind and fullName, when the definition is created, measured in a sandbox (ADR-0056).
+
+**To fix it:** Select the virtual networks by id, name, location or tags, or by a value condition such as resourceGroup().name.
+
+For example:
+
+```powershell
+When {
+    Field name | Must -BeLike 'vnet-prod-*'
+    Tag Environment | Must -Be 'Production'
+}
+```
+
+See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
+
+## BYL3165
+
+**Require under Microsoft.Network.Data** (error)
+
+An AddToNetworkGroup policy adds the virtual networks its rule selects to the network group. A Require block would add the ones that break the requirement, which reads backwards, so the conditions go in When (ADR-0056).
+
+**To fix it:** Move the conditions to When, as what a virtual network must be to join the group.
+
+For example:
+
+```powershell
+Resource 'Microsoft.Network/virtualNetworks' {
+    When {
+        Tag Environment | Must -Be 'Production'
+    }
+}
+```
+
+See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
+
+## BYL3166
+
+**A type a network group can't hold** (warning)
+
+A Virtual Network Manager network group holds virtual networks or subnets. Azure accepts an AddToNetworkGroup policy on any type, but one on another type adds nothing (ADR-0056).
+
+**To fix it:** Use Resource 'Microsoft.Network/virtualNetworks', or 'Microsoft.Network/virtualNetworks/subnets' for a group of subnets.
+
+See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).

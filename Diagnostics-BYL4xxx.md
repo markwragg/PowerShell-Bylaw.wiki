@@ -169,7 +169,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Effect EPAC's schema doesn't list** (information)
 
-The effect parameter allows an effect Azure accepts, such as Kubernetes' Mutate or DenyAction's AuditAction, that the EPAC schema's list of effects leaves out, so editors that validate against it will flag the file.
+The effect parameter allows an effect Azure accepts, such as Kubernetes' Mutate, DenyAction's AuditAction or addToNetworkGroup, that the EPAC schema's list of effects leaves out, so editors that validate against it will flag the file.
 
 **To fix it:** Nothing is needed: the output is correct for Azure.
 

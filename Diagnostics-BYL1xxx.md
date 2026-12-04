@@ -70,6 +70,7 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1067](#byl1067) | Error | Invalid Kubernetes template or mutation file |
 | [BYL1068](#byl1068) | Error | Not allowed in restricted mode |
 | [BYL1069](#byl1069) | Error | Nested too deeply for restricted mode |
+| [BYL1070](#byl1070) | Error | Invalid AddToNetworkGroup -NetworkGroupId |
 
 ## BYL1001
 
@@ -926,3 +927,19 @@ In restricted mode, hashtables, arrays, parentheses and script blocks can be nes
 **To fix it:** Flatten the value, for example by assigning inner parts to variables first.
 
 See [ADR-0047](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0047-restricted-mode.md).
+
+## BYL1070
+
+**Invalid AddToNetworkGroup -NetworkGroupId** (error)
+
+AddToNetworkGroup needs -NetworkGroupId, the network group's full resource ID, written out. Azure checks it against the form /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Network/networkManagers/<manager>/networkGroups/<name>, so it can't be a parameter or expression, measured in a sandbox. Azure also checks that the group exists and that you can join it, which Bylaw can't (ADR-0056).
+
+**To fix it:** Give the network group's resource ID, from the portal or Get-AzNetworkManagerGroup.
+
+For example:
+
+```powershell
+AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'
+```
+
+See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
