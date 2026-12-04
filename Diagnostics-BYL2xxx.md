@@ -12,6 +12,7 @@ Reported while field names are resolved to Azure Policy aliases, using the bundl
 | [BYL2006](#byl2006) | Warning | Unknown alias used because of -AllowUnknownAlias |
 | [BYL2010](#byl2010) | Error | Alias snapshot can't be read |
 | [BYL2020](#byl2020) | Error | Role map can't be read |
+| [BYL2021](#byl2021) | Error | Short name not shared by every type |
 
 ## BYL2001
 
@@ -112,3 +113,24 @@ The role map set with -RoleCachePath or roleCache in bylaw.json wasn't found, is
 **To fix it:** Check the path, which is relative to bylaw.json, or regenerate the file with Update-BylawRoleCache. Leave the setting out to use the bundled role map.
 
 See [ADR-0022](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0022-modify-role-resolution.md).
+
+## BYL2021
+
+**Short name not shared by every type** (error)
+
+Under a Resource with several types, a short field name resolves to the alias of that name that every type has. This one is an alias of some of the types but not all, or of different aliases on each, or of more than one alias they all have. The message says what it is on each type (ADR-0055).
+
+**To fix it:** Use the full alias of the type it is for, which then applies only to resources of that type, or write a Resource block for each type, with the name that type has.
+
+For example:
+
+```powershell
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'Encryption at host' { Field securityProfile.encryptionAtHost | Must -Be $true }
+}
+Resource 'Microsoft.Compute/virtualMachineScaleSets' {
+    Require 'Encryption at host' { Field virtualMachineProfile.securityProfile.encryptionAtHost | Must -Be $true }
+}
+```
+
+See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).

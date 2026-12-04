@@ -105,12 +105,12 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3152](#byl3152) | Information | Logical function in a value condition |
 | [BYL3153](#byl3153) | Information | length() of an array alias |
 | [BYL3160](#byl3160) | Error | Kubernetes without its mode, or its mode without Kubernetes |
-| [BYL3161](#byl3161) | Error | Resource with several types |
 | [BYL3162](#byl3162) | Error | Invalid Resource for a Kubernetes policy |
 | [BYL3163](#byl3163) | Error | AddToNetworkGroup without its mode, or the mode without it |
 | [BYL3164](#byl3164) | Error | Field Microsoft.Network.Data doesn't allow |
 | [BYL3165](#byl3165) | Error | Require under Microsoft.Network.Data |
 | [BYL3166](#byl3166) | Warning | A type a network group can't hold |
+| [BYL3167](#byl3167) | Warning | Resource block repeated |
 
 ## BYL3001
 
@@ -482,7 +482,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Policy has no Require block** (warning)
 
-Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing.
+Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).
 
 **To fix it:** Add a Require describing a compliant resource, or, to deny the type outright, keep it as it is.
 
@@ -498,7 +498,7 @@ Resource * with no When and no Require would match every resource in scope, whic
 
 **Mode Indexed on resource groups or subscriptions** (error)
 
-Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.
+Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything. In a policy with several Resource blocks, the message is about the block that names only those types, which never applies.
 
 **To fix it:** Use Mode = 'All', which evaluates resource groups and subscriptions.
 
@@ -508,7 +508,7 @@ See [ADR-0016](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Mode Indexed with a When on resource groups or subscriptions** (warning)
 
-Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.
+Mode Indexed leaves out resource groups and subscriptions. The policy names one of them among other types, in Resource or, with Resource *, in a When on type, so the policy never applies to that type, though it still applies to the others.
 
 **To fix it:** Use Mode = 'All', or move the resource group or subscription part into a policy with Mode All.
 
@@ -1259,31 +1259,13 @@ Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together. The m
 
 See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
 
-## BYL3161
-
-**Resource with several types** (error)
-
-Resource takes several types only under Mode = 'Microsoft.Kubernetes.Data', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).
-
-**To fix it:** Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.
-
-For example:
-
-```powershell
-Resource * {
-    When { Field type | Must -BeIn 'Microsoft.Storage/storageAccounts', 'Microsoft.KeyVault/vaults' }
-}
-```
-
-See [ADR-0051](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0051-resource-provider-modes.md).
-
 ## BYL3162
 
 **Invalid Resource for a Kubernetes policy** (error)
 
-Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).
+Under Mode = 'Microsoft.Kubernetes.Data', one Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).
 
-**To fix it:** Name one or both cluster types, and leave out the block.
+**To fix it:** Name one or both cluster types in one Resource, and leave out the block.
 
 For example:
 
@@ -1351,3 +1333,13 @@ A Virtual Network Manager network group holds virtual networks or subnets. Azure
 **To fix it:** Use Resource 'Microsoft.Network/virtualNetworks', or 'Microsoft.Network/virtualNetworks/subnets' for a group of subnets.
 
 See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
+
+## BYL3167
+
+**Resource block repeated** (warning)
+
+Two Resource blocks name the same types and have the same block, so the second is the same branch of the rule again and adds nothing. It is usually a copy that was meant to change (ADR-0055).
+
+**To fix it:** Remove the repeated block, or change its types or what it checks.
+
+See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).

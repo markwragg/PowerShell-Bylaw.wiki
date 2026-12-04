@@ -71,6 +71,8 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1068](#byl1068) | Error | Not allowed in restricted mode |
 | [BYL1069](#byl1069) | Error | Nested too deeply for restricted mode |
 | [BYL1070](#byl1070) | Error | Invalid AddToNetworkGroup -NetworkGroupId |
+| [BYL1071](#byl1071) | Error | Resource * with another Resource block |
+| [BYL1072](#byl1072) | Error | Resource names a type twice |
 
 ## BYL1001
 
@@ -117,9 +119,9 @@ A Policy or Initiative was declared inside another one. Each is a definition of 
 
 **Keyword used more than once** (error)
 
-Properties and Resource can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one.
+Properties can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one. Resource can appear more than once (ADR-0055).
 
-**To fix it:** Merge the two into one: all the properties in one Properties hashtable, or all the requirements in one Resource. A policy has one resource type; for several, use one policy each, or Resource * with a type condition in When.
+**To fix it:** Merge the two into one: all the properties in one Properties hashtable, or one deployment.
 
 ## BYL1005
 
@@ -943,3 +945,40 @@ AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000
 ```
 
 See [ADR-0056](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0056-network-data-mode.md).
+
+## BYL1071
+
+**Resource * with another Resource block** (error)
+
+A policy can have several Resource blocks, compiled as an anyOf with a branch for each, but Resource * only on its own. Its branch has no type condition, so it already matches every resource the other blocks would (ADR-0055).
+
+**To fix it:** Put the conditions in one Resource *, with a type condition in When where they differ by type, or name the types in each block.
+
+For example:
+
+```powershell
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'Encryption at host' { Field securityProfile.encryptionAtHost | Must -Be $true }
+}
+Resource 'Microsoft.Compute/virtualMachineScaleSets' {
+    Require 'Encryption at host' { Field virtualMachineProfile.securityProfile.encryptionAtHost | Must -Be $true }
+}
+```
+
+See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
+
+## BYL1072
+
+**Resource names a type twice** (error)
+
+Resource names the same type more than once, ignoring case. Each type is emitted once in type in [ ... ] (ADR-0055).
+
+**To fix it:** Name each type once.
+
+For example:
+
+```powershell
+Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' { ... }
+```
+
+See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
