@@ -24,6 +24,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5050](#byl5050) | Warning | bylaw-suppress comment that can't apply |
 | [BYL5051](#byl5051) | Information | bylaw-suppress comment that suppressed nothing |
 | [BYL5052](#byl5052) | Warning | Error named in a suppression |
+| [BYL5053](#byl5053) | Information | Retired code in suppress |
 
 ## BYL5001
 
@@ -234,7 +235,7 @@ See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **bylaw-suppress comment that suppressed nothing** (information)
 
-A # bylaw-suppress comment named a code that didn't occur at the line it applies to, in a build where every file compiled. The diagnostic may have been fixed, or the comment may be on the wrong line. Information, so a stale comment is found without failing anything (ADR-0054).
+A # bylaw-suppress comment named a code that didn't occur at the line it applies to, in a build where every file compiled. The diagnostic may have been fixed, the comment may be on the wrong line, or the code may be retired, which the message says. Information, so a stale comment is found without failing anything (ADR-0054).
 
 **To fix it:** Remove the comment, or move it to the line the diagnostic points to, or the line above it.
 
@@ -247,5 +248,15 @@ See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 A # bylaw-suppress comment or bylaw.json's suppress names an error that occurred. An error is something Azure rejects or Bylaw can't compile, so it is always reported, and the build fails (ADR-0054).
 
 **To fix it:** Fix the error, and remove its code from the suppression.
+
+See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).
+
+## BYL5053
+
+**Retired code in suppress** (information)
+
+bylaw.json's suppress names a code that is retired: Bylaw no longer reports it, so the entry suppresses nothing. A retired code keeps its number, which is never given to another check, and its page says when and why it was retired. Information, so an upgrade that retires a code fails no build (ADR-0054).
+
+**To fix it:** Remove the code from suppress.
 
 See [ADR-0054](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0054-suppressing-diagnostics.md).

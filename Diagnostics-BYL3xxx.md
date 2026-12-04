@@ -1343,3 +1343,31 @@ Two Resource blocks name the same types and have the same block, so the second i
 **To fix it:** Remove the repeated block, or change its types or what it checks.
 
 See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
+
+## Retired codes
+
+These codes are no longer reported. Each keeps its number, which is never given to another check.
+
+### BYL3077
+
+**Effect parameter allows AuditAction** (retired on 2026-12-02)
+
+A DenyAction policy's effect parameter that allowed AuditAction was a warning until a sandbox run showed that Azure checks AuditAction as it checks DenyAction, and that an assignment with it lets the action through and logs it as a policy audit event. DenyAction's effect parameter may now allow it, so nothing is reported.
+
+See [ADR-0017](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0017-effects-in-language-version-1-0.md).
+
+### BYL3116
+
+**-Version fixes the patch** (retired on 2026-12-01)
+
+PolicyDefinition -Version with a fixed patch, such as 1.0.3, was a warning. A sandbox run showed Azure rejects one on an initiative member, so it is now part of BYL1053, an error. It was never released.
+
+See [ADR-0033](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0033-initiatives.md).
+
+### BYL3161
+
+**Resource with several types** (retired on 2026-12-03)
+
+Resource took several types only under Mode = 'Microsoft.Kubernetes.Data'. Since ADR-0055, any policy can name several types, so it is no longer an error.
+
+See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
