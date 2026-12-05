@@ -472,7 +472,7 @@ See [ADR-0018](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Tags or location checked with Mode All** (warning)
 
-With Mode All, the policy also evaluates resource types that don't support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location.
+With Mode All, the policy also evaluates resource types that don't support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location. A Resource block on resource groups or subscriptions alone isn't warned about, since Indexed never evaluates them (BYL3043).
 
 **To fix it:** Add Mode = 'Indexed' to Properties, unless the policy is meant for resource groups or subscriptions.
 
@@ -668,9 +668,9 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Tag modified with Mode All** (warning)
 
-Azure recommends Mode = 'Indexed' for Modify policies on tags, so resource types that don't support tags aren't evaluated. The exception is a policy on resource groups.
+Azure recommends Mode = 'Indexed' for Modify policies on tags, so resource types that don't support tags aren't evaluated. The exception is a policy on resource groups or subscriptions, which Indexed never evaluates (BYL3043), so it isn't warned about.
 
-**To fix it:** Add Mode = 'Indexed' to Properties, unless the policy targets resource groups.
+**To fix it:** Add Mode = 'Indexed' to Properties, unless the policy targets resource groups or subscriptions.
 
 See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0024-modify-effect.md).
 
