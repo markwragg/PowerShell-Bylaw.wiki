@@ -58,8 +58,13 @@ PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps 
 the GUID alone for a built-in policy.
 A member or group too long for one line has its
 options in a hashtable, one per line.
-In plain JSON, members from your own build keep their full IDs: to name them
-instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
+In plain JSON, members from your own build keep their
+full IDs: to name them instead, set definitionScope (ADR-0035) and change them to
+PolicyDefinition 'name'.
+A member whose ID is scoped by a token your deployment replaces,
+such as {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/\<name\>,
+is written as PolicyDefinition 'name' already: build it with the token as definitionScope
+(BYL6017).
 
 ## EXAMPLES
 

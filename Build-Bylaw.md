@@ -134,8 +134,10 @@ The scope the build's policies are deployed at, such as
 /providers/Microsoft.Management/managementGroups/contoso.
 Plain JSON initiatives need it to
 give their members from the build a full policyDefinitionId (ADR-0035).
-Defaults to
-definitionScope in bylaw.json.
+It can also be a
+token your deployment replaces with a scope, such as {policyLocationResourceId}, which the
+IDs then keep.
+Defaults to definitionScope in bylaw.json.
 
 ```yaml
 Type: String

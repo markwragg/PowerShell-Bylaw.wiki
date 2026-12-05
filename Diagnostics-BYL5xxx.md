@@ -81,9 +81,9 @@ aliasCache, roleCache and initiativeOutputPath are paths, relative to bylaw.json
 
 **Invalid definition scope** (error)
 
--DefinitionScope and definitionScope are the management group or subscription the build's policies are deployed at, as a resource ID.
+-DefinitionScope and definitionScope are the management group or subscription the build's policies are deployed at, as a resource ID, or a token your deployment replaces with one, written {name}.
 
-**To fix it:** Use /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>.
+**To fix it:** Use /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>, or a token such as {policyLocationResourceId}: a letter or underscore, then letters, digits and underscores, in braces.
 
 See [ADR-0035](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0035-initiative-output.md).
 

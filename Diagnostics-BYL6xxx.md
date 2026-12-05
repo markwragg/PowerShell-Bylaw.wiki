@@ -20,6 +20,7 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6014](#byl6014) | Error | Parameter key Azure doesn't have |
 | [BYL6015](#byl6015) | Warning | Rule on its own returned, not written |
 | [BYL6016](#byl6016) | Warning | Display name taken from -Name |
+| [BYL6017](#byl6017) | Warning | Members scoped by a token |
 
 ## BYL6001
 
@@ -164,7 +165,7 @@ The checks, and the part of the JSON each one reads:
 | [BYL3064](Diagnostics-BYL3xxx#byl3064) | A Modify operation's field that Azure doesn't mark as modifiable: properties.policyRule.then.details.operations[n].field. |
 | [BYL3093](Diagnostics-BYL3xxx#byl3093) | A parameter a deployment passes that its template doesn't declare: properties.policyRule.then.details.deployment.properties.parameters.<name>. |
 | [BYL3094](Diagnostics-BYL3xxx#byl3094) | A deployment template parameter with no defaultValue that the deployment doesn't pass: properties.policyRule.then.details.deployment.properties.template.parameters.<name>. |
-| [BYL3111](Diagnostics-BYL3xxx#byl3111) | An initiative member's policyDefinitionId that isn't a policy definition ID, or is an initiative's: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, such as {policyLocationResourceId}, breaks it too: replace the token before converting. |
+| [BYL3111](Diagnostics-BYL3xxx#byl3111) | An initiative member's policyDefinitionId that isn't a policy definition ID, or is an initiative's: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, written {name} such as {policyLocationResourceId}, is read as the definition scope instead (BYL6017). A token in another form breaks the check: replace it before converting. |
 
 Each check's own page describes it as Bylaw writes it, such as a Parameter declaration; the table gives the JSON it comes from.
 
@@ -218,3 +219,22 @@ The definition has no display name, as Microsoft Learn's examples often don't, a
 **To fix it:** Change DisplayName in the converted file's Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.
 
 See [ADR-0039](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0039-decompiler.md).
+
+## BYL6017
+
+**Members scoped by a token** (warning)
+
+The initiative names some members by an ID whose scope is a token your deployment replaces, such as AzPolicyFactory's {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>. Those are policies deployed with the initiative, so they are written as members from the build, PolicyDefinition '<name>'. Build-Bylaw gives a member from the build a full ID only with a definition scope, so the converted file needs the token as one. Then the output has the IDs the input has, token and all. The proof builds it that way, so the IDs are proved the same.
+
+**To fix it:** Set "definitionScope": "{policyLocationResourceId}" in bylaw.json, or pass -DefinitionScope '{policyLocationResourceId}' to Build-Bylaw, with the token the message names. Build the member policies in the same build: each is checked to exist.
+
+For example:
+
+```powershell
+{
+  "languageVersion": "1.0",
+  "definitionScope": "{policyLocationResourceId}"
+}
+```
+
+See [ADR-0035](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0035-initiative-output.md).
