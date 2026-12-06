@@ -93,6 +93,10 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3128](#byl3128) | Warning | Initiative parameter allows any value |
 | [BYL3129](#byl3129) | Warning | -Version on a member from the build |
 | [BYL3130](#byl3130) | Error | Invalid Param -Length |
+| [BYL3131](#byl3131) | Warning | Built-in member not in the snapshot |
+| [BYL3132](#byl3132) | Warning | Deprecated built-in member |
+| [BYL3133](#byl3133) | Information | Preview built-in member |
+| [BYL3134](#byl3134) | Warning | Member doesn't fit the built-in policy |
 | [BYL3140](#byl3140) | Warning | substring() without a length check |
 | [BYL3141](#byl3141) | Warning | Compared value is only tryGet() |
 | [BYL3142](#byl3142) | Warning | Identity claim read directly |
@@ -1096,6 +1100,46 @@ Count -Value (Param NamePatterns) -Name pattern -Where { Field name | Must -BeLi
 ```
 
 See [ADR-0020](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0020-arm-expression-helpers.md).
+
+## BYL3131
+
+**Built-in member not in the snapshot** (warning)
+
+A PolicyDefinition -Id names a built-in policy, at /providers/Microsoft.Authorization/policyDefinitions/ with no scope, that isn't in Bylaw's snapshot of the public cloud's built-in policies (ADR-0058), so its parameters and version aren't checked. Either the ID is wrong, or the policy is newer than the snapshot, or it is only in another cloud, such as Azure Government. It's a warning, not an error, because the snapshot is some weeks old.
+
+**To fix it:** Check the ID against the built-in in the portal or with Get-AzPolicyDefinition -Name <guid>. If it is right, a later release's snapshot will know it; suppress the warning until then, or for another cloud's built-ins.
+
+See [ADR-0058](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0058-built-in-policy-snapshot.md).
+
+## BYL3132
+
+**Deprecated built-in member** (warning)
+
+A PolicyDefinition -Id includes a built-in policy that Microsoft has deprecated: it is no longer maintained, and may be removed. Its display name usually starts [Deprecated]: and often names the policy that replaces it.
+
+**To fix it:** Include the policy that replaces it, or remove the member.
+
+See [ADR-0058](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0058-built-in-policy-snapshot.md).
+
+## BYL3133
+
+**Preview built-in member** (information)
+
+A PolicyDefinition -Id includes a built-in policy in preview. Preview policies can change, or be withdrawn, before they are generally available.
+
+**To fix it:** Nothing, if the preview is what you want. Check the policy's changes when Bylaw's snapshot moves.
+
+See [ADR-0058](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0058-built-in-policy-snapshot.md).
+
+## BYL3134
+
+**Member doesn't fit the built-in policy** (warning)
+
+A PolicyDefinition -Id includes a built-in policy, and Bylaw's snapshot of the built-in policies (ADR-0058) says Azure would reject the member: it passes a name that isn't one of the policy's parameters, leaves out one without a default, passes a value of the wrong type or one the parameter doesn't allow, or asks for a -Version that matches none of the versions Azure keeps. The message says which. A member from the build gets these checks as errors (BYL3121 to BYL3126). For a built-in they are a warning, because the snapshot can be older than the policy, and an error couldn't be suppressed until a release brought a newer one; -WarningsAsErrors fails the build on them. A member pinned to an older version than the snapshot's isn't checked for parameters: the snapshot has the latest version's only.
+
+**To fix it:** Correct the member as the message says. If the built-in has changed since the snapshot, suppress the warning on that member until a newer release.
+
+See [ADR-0058](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0058-built-in-policy-snapshot.md).
 
 ## BYL3140
 

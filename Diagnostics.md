@@ -6,7 +6,7 @@ Build-Bylaw reports problems as diagnostics, written as `file:line [Keyword] BYL
 |---|---|---|
 | [BYL1xxx](Diagnostics-BYL1xxx) | Front end | 69 |
 | [BYL2xxx](Diagnostics-BYL2xxx) | Aliases | 9 |
-| [BYL3xxx](Diagnostics-BYL3xxx) | Validation | 107 |
+| [BYL3xxx](Diagnostics-BYL3xxx) | Validation | 111 |
 | [BYL4xxx](Diagnostics-BYL4xxx) | Output | 14 |
 | [BYL5xxx](Diagnostics-BYL5xxx) | Build and settings | 21 |
 | [BYL6xxx](Diagnostics-BYL6xxx) | Conversion | 17 |
