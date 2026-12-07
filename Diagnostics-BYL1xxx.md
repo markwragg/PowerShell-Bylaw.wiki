@@ -73,6 +73,10 @@ Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place
 | [BYL1070](#byl1070) | Error | Invalid AddToNetworkGroup -NetworkGroupId |
 | [BYL1071](#byl1071) | Error | Resource * with another Resource block |
 | [BYL1072](#byl1072) | Error | Resource names a type twice |
+| [BYL1073](#byl1073) | Error | Unknown Caller claim |
+| [BYL1074](#byl1074) | Warning | A claim Azure didn't accept |
+| [BYL1075](#byl1075) | Error | A list claim tested as one value |
+| [BYL1076](#byl1076) | Error | Caller IpAddress and -BeInRange go together |
 
 ## BYL1001
 
@@ -982,3 +986,67 @@ Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineS
 ```
 
 See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
+
+## BYL1073
+
+**Unknown Caller claim** (error)
+
+Caller names a claim of the identity making the request: Type, AppId, ObjectId, Issuer, AuthContext, AuthMethods or ManagedIdentity (ADR-0044).
+
+**To fix it:** Use one of those names, or Caller -Claim with the exact name Azure reads.
+
+For example:
+
+```powershell
+Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL1074
+
+**A claim Azure didn't accept** (warning)
+
+Azure accepts only some claim names in requestContext().identity, in their exact casing, and rejects a definition that reads any other when it is created. Measured on 2026-12-06, it accepted acrs, appid, idtyp, iss, xms_act_fct, xms_idrel, xms_mirid, xms_sub_fct, and the object identifier and authentication methods URIs, but not oid or AppId. It is a warning because Azure's list may grow before Bylaw's does (ADR-0044).
+
+**To fix it:** Use a named claim, such as Caller ObjectId for the object ID, or one of the accepted names in its exact casing.
+
+For example:
+
+```powershell
+Caller ObjectId | Must -BeIn (Param AllowedObjectIds)
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL1075
+
+**A list claim tested as one value** (error)
+
+Caller AuthContext and Caller AuthMethods reach policy as text with the members separated by commas, such as pwd,mfa, so they are tested for a member with -ContainText, which compiles to contains(split(...), member), or for being there with -Exist (ADR-0044).
+
+**To fix it:** Use Must -ContainText with the value the list should hold.
+
+For example:
+
+```powershell
+Caller AuthContext | Must -ContainText 'p1'
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL1076
+
+**Caller IpAddress and -BeInRange go together** (error)
+
+Caller IpAddress, requestContext().clientIpAddress, is tested for a range with -BeInRange, which compiles to ipRangeContains, and -BeInRange tests nothing else. Every request has an address, so -IfPresent and -Strict don't apply (ADR-0044).
+
+**To fix it:** Pipe Caller IpAddress to Must -BeInRange, with the ranges or a String parameter. A single address is a range too.
+
+For example:
+
+```powershell
+Caller IpAddress | Must -BeInRange '203.0.113.0/24', '2001:db8::/32'
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).

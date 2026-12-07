@@ -6,8 +6,8 @@ Asserts the compliant state of the piped field. Exactly one operator per Must.
 ## SYNTAX
 
 ```
-Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist] [-BeGreaterThan <Objec
-t>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
+Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeInRange <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist
+] [-BeGreaterThan <Object>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict] [<CommonParameters>]
 ```
 
 ## USED IN
@@ -56,6 +56,18 @@ Accept pipeline input: false
 
 ### -BeIn
 Compliant when the value is one of these. Emits in; the violation is notIn.
+
+```yaml
+Type: Object[]
+Required: false
+Position: named
+Accept pipeline input: false
+```
+
+### -BeInRange
+For Caller IpAddress: compliant when the address is in one of these ranges, each an
+address, a CIDR range or start-end, or in the range a String parameter holds. Emits
+ipRangeContains.
 
 ```yaml
 Type: Object[]

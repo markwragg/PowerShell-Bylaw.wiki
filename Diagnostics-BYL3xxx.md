@@ -115,6 +115,13 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3165](#byl3165) | Error | Require under Microsoft.Network.Data |
 | [BYL3166](#byl3166) | Warning | A type a network group can't hold |
 | [BYL3167](#byl3167) | Warning | Resource block repeated |
+| [BYL3168](#byl3168) | Error | Caller with an effect Azure rejects |
+| [BYL3169](#byl3169) | Error | Effect parameter allows an effect Azure rejects with Caller |
+| [BYL3170](#byl3170) | Information | Tests the caller, so compliance is NotApplicable |
+| [BYL3171](#byl3171) | Error | Caller in an existence condition |
+| [BYL3172](#byl3172) | Warning | Caller Type that never matches |
+| [BYL3173](#byl3173) | Error | Not an IP range |
+| [BYL3174](#byl3174) | Error | -BeInRange parameter that isn't a String |
 
 ## BYL3001
 
@@ -1387,6 +1394,117 @@ Two Resource blocks name the same types and have the same block, so the second i
 **To fix it:** Remove the repeated block, or change its types or what it checks.
 
 See [ADR-0055](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0055-several-resource-types.md).
+
+## BYL3168
+
+**Caller with an effect Azure rejects** (error)
+
+Azure accepts requestContext().identity only with the Deny, Audit, DenyAction, AuditAction and Disabled effects, and rejects a definition with any other when it is created (InvalidRequestContextIdentityExpression), measured on 2026-12-06: Modify, Append, AuditIfNotExists, DeployIfNotExists and Manual. Learn lists Modify and DeployIfNotExists, but Azure rejects them (ADR-0044).
+
+**To fix it:** Use Deny or DenyAction to block the request, or Audit or AuditAction to let it through.
+
+For example:
+
+```powershell
+Require 'Only approved apps write resources' {
+    Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+}
+Effect Deny
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3169
+
+**Effect parameter allows an effect Azure rejects with Caller** (error)
+
+Azure rejects a definition that uses requestContext().identity if its effect parameter allows an effect other than Deny, Audit, DenyAction, AuditAction and Disabled, measured on 2026-12-06 with Modify and Disabled (ADR-0044).
+
+**To fix it:** Allow only Deny, Audit, DenyAction, AuditAction and Disabled.
+
+For example:
+
+```powershell
+Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3170
+
+**Tests the caller, so compliance is NotApplicable** (information)
+
+Azure tests the identity making the request only when a request is made. A compliance scan has no request to test, so it marks the policy NotApplicable. That is how Azure works, not a mistake. With Audit or AuditAction, each request that matches is recorded in the activity log, as a Microsoft.Authorization/policies/audit/action event, measured on 2026-12-06 (ADR-0044).
+
+**To fix it:** Nothing to fix. To see what an Audit policy found, read the activity log. To report on resources too, write a separate policy that tests them.
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3171
+
+**Caller in an existence condition** (error)
+
+The Require blocks of AuditIfNotExists and DeployIfNotExists describe the related resource, which Azure checks after the request, so there is no caller to test. Azure rejects requestContext().identity with either effect anyway (BYL3168) (ADR-0044).
+
+**To fix it:** Test the caller in the policy's own When or Require.
+
+For example:
+
+```powershell
+When { Caller Type | Must -Be 'user' }
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3172
+
+**Caller Type that never matches** (warning)
+
+Learn documents user and app as the values of the idtyp claim, which Caller Type reads, so another value would never match. It is a warning, in case Azure adds types (ADR-0044).
+
+**To fix it:** Compare with user or app.
+
+For example:
+
+```powershell
+Caller Type | Must -Be 'app'
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3173
+
+**Not an IP range** (error)
+
+ipRangeContains takes an IPv4 or IPv6 address, a CIDR range, or a start and end address of one family. Anything else fails when the policy is evaluated, which denies the request (ADR-0044).
+
+**To fix it:** Write the range as an address, a CIDR range or start-end.
+
+For example:
+
+```powershell
+Caller IpAddress | Must -BeInRange '203.0.113.0/24', '192.168.0.1-192.168.0.9', '2001:db8::/32'
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3174
+
+**-BeInRange parameter that isn't a String** (error)
+
+ipRangeContains takes one range, so -BeInRange takes one range from a parameter. A list of ranges in an Array parameter could mix IPv4 and IPv6, and testing an address against a range of the other family fails evaluation, which denies the request. Bylaw checks the family of ranges you list, but can't check a parameter's (ADR-0044).
+
+**To fix it:** Declare the parameter as a String, and use one parameter for each range, or list the ranges themselves.
+
+For example:
+
+```powershell
+Parameter AllowedRange -Type String
+...
+Caller IpAddress | Must -BeInRange (Param AllowedRange)
+```
+
+See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
 
 ## Retired codes
 
