@@ -45,6 +45,7 @@ Require
 Resource
 ResourceGroupTag
 Tag
+Test-Bylaw
 Update-BylawAliasCache
 Update-BylawRoleCache
 When

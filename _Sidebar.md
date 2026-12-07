@@ -6,6 +6,7 @@ These pages describe `main`. For the version you have installed, see the [docume
 * [[Build-Bylaw]]
 * [[ConvertTo-Bylaw]]
 * [[Get-BylawAlias]]
+* [[Test-Bylaw]]
 * [[Update-BylawAliasCache]]
 * [[Update-BylawRoleCache]]
 
