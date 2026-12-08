@@ -7,7 +7,7 @@ complies.
 ## SYNTAX
 
 ```
-Test-BylawCompliance [-Policy] <Object> [-Resource] <Object> [-Parameters <IDictionary>]
+Test-BylawCompliance [-Policy] <Object> [-Resource] <Object> [-Parameters <IDictionary>] [-Related <Object[]>]
  [-ResourceGroup <Object>] [-Subscription <Object>] [-AliasCachePath <String>]
  [<CommonParameters>]
 ```
@@ -49,7 +49,7 @@ Some examples:
 - an alias with no known path;
 - values Azure would compare with an error;
 - a parameter with no value;
-- the related resources an AuditIfNotExists or DeployIfNotExists policy reads.
+- related resources it can't evaluate the existence condition on.
 Reason names what couldn't be evaluated.
 It never guesses.
 
@@ -109,7 +109,13 @@ Accept wildcard characters: False
 ```
 
 ### -Resource
-The example resource: a hashtable, an object such as ConvertFrom-Json gives, or JSON text.
+The example resource: a hashtable, an object such as ConvertFrom-Json gives, JSON text, or an
+object from Get-AzResource -ExpandProperties, whose names are ARM's.
+Without -ExpandProperties
+it has no properties, and a warning says so.
+Objects with names of their own, such as
+Get-AzStorageAccount's, aren't in ARM's shape, so they are refused: get the same resource with
+Get-AzResource -ResourceId $account.Id -ExpandProperties.
 Resources can be piped.
 
 ```yaml
@@ -131,6 +137,30 @@ its default value.
 
 ```yaml
 Type: IDictionary
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Related
+For AuditIfNotExists and DeployIfNotExists: the resources that exist beside the example
+resource, in the same shape, such as its diagnostic settings or extensions.
+The evaluator
+picks those Azure would look at: of then.details.type, under the resource for a child type,
+and otherwise in its resource group or subscription, which it checks when both have an id,
+and with then.details.name.
+The resource complies when one of them satisfies the existence
+condition, or, without one, when one exists.
+Give -Related @() for a resource with none.
+Without -Related, the result for an IfNotExists policy that applies is Inconclusive.
+
+```yaml
+Type: Object[]
 Parameter Sets: (All)
 Aliases:
 
