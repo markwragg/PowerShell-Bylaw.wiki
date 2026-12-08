@@ -7,8 +7,8 @@ complies.
 ## SYNTAX
 
 ```
-Test-BylawCompliance [-Policy] <Object> [-Resource] <Object> [-Parameters <IDictionary>] [-Related <Object[]>]
- [-ResourceGroup <Object>] [-Subscription <Object>] [-AliasCachePath <String>]
+Test-BylawCompliance [-Policy] <Object> [-Resource] <Object[]> [-Parameters <IDictionary>]
+ [-Related <Object[]>] [-ResourceGroup <Object>] [-Subscription <Object>] [-AliasCachePath <String>]
  [<CommonParameters>]
 ```
 
@@ -116,10 +116,11 @@ it has no properties, and a warning says so.
 Objects with names of their own, such as
 Get-AzStorageAccount's, aren't in ARM's shape, so they are refused: get the same resource with
 Get-AzResource -ResourceId $account.Id -ExpandProperties.
-Resources can be piped.
+Give several as a list, or pipe them:
+there is one result for each.
 
 ```yaml
-Type: Object
+Type: Object[]
 Parameter Sets: (All)
 Aliases:
 

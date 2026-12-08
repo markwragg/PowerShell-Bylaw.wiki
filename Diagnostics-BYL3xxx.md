@@ -122,6 +122,8 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3172](#byl3172) | Warning | Caller Type that never matches |
 | [BYL3173](#byl3173) | Error | Not an IP range |
 | [BYL3174](#byl3174) | Error | -BeInRange parameter that isn't a String |
+| [BYL3175](#byl3175) | Warning | Ordering a Boolean, Array or Object field |
+| [BYL3176](#byl3176) | Warning | Whole Array or Object compared as one value |
 
 ## BYL3001
 
@@ -1505,6 +1507,40 @@ Caller IpAddress | Must -BeInRange (Param AllowedRange)
 ```
 
 See [ADR-0044](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0044-caller-identity.md).
+
+## BYL3175
+
+**Ordering a Boolean, Array or Object field** (warning)
+
+A Must orders a field, with -BeGreaterThan, -BeGreaterOrEqual, -BeLessThan or -BeLessOrEqual, that the alias snapshot says is a Boolean, an Array or an Object. Those operators order numbers, text and dates. Azure accepts the definition, but the comparison is probably not what was meant. Text isn't reported: Azure orders it ordinally, as TLS version policies rely on. Only aliases whose type Azure gives are checked. Follows azure-policy-linter's ordering-operator-on-incompatible-field-type.
+
+**To fix it:** Use -Be for a Boolean. For an Array, count its elements, or test each with Each. For an Object, name the property to compare.
+
+For example:
+
+```powershell
+Field supportsHttpsTrafficOnly | Must -Be $true
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3176
+
+**Whole Array or Object compared as one value** (warning)
+
+A Must compares a field with -Be, -BeIn, -BeLike, -Match or -MatchCase, or their -Not forms, and the alias snapshot says the field is an Array or an Object. Those operators compare one value, so the whole array or object is compared, which is rarely what was meant. Azure accepts the definition. Only aliases whose type Azure gives are checked. Follows azure-policy-linter's array-compared-as-scalar and object-compared-as-scalar.
+
+**To fix it:** For an Array, test its elements with Each path[*], or count them with Count path[*] -Where. For an Object, name the property to compare.
+
+For example:
+
+```powershell
+Each networkAcls.ipRules[*] {
+    Field action | Must -Be 'Allow'
+}
+```
+
+See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
 
 ## Retired codes
 
