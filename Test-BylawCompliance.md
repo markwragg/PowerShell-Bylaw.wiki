@@ -1,0 +1,205 @@
+# Test-BylawCompliance
+
+## SYNOPSIS
+Evaluates a policy against an example resource: whether it applies, and whether the resource
+complies.
+
+## SYNTAX
+
+```
+Test-BylawCompliance [-Policy] <Object> [-Resource] <Object> [-Parameters <IDictionary>]
+ [-ResourceGroup <Object>] [-Subscription <Object>] [-AliasCachePath <String>]
+ [<CommonParameters>]
+```
+
+## DESCRIPTION
+Tests what a policy does, without Azure (ADR-0038).
+Give it a policy, such as the result of
+Build-Bylaw -PassThru, and a resource in the shape Azure Resource Manager returns, as
+Get-AzResource -ExpandProperties and the portal's JSON view show it: type, name, location,
+tags, kind and properties.
+
+It returns one result for each resource:
+
+- Result: Compliant, NonCompliant, NotApplicable or Inconclusive.
+- Applies: whether the policy applies to the resource, or $null when that couldn't be
+  decided.
+- Effect: the policy's effect, with its parameter's value.
+- Reason: why the result is what it is.
+- Trace: each condition, with where it is in the rule, the value it read and its result.
+
+Whether a policy applies follows Azure's rules.
+For AuditIfNotExists and DeployIfNotExists,
+the whole if decides.
+For every other effect, only the if's type, name and kind conditions
+decide, so a resource of another type doesn't apply.
+A Disabled policy applies to nothing.
+
+A NonCompliant result means the if condition is true.
+For Deny, Azure denies the request
+that would make the resource so.
+For Audit, it reports the resource.
+For Modify and Append,
+Azure would remediate it.
+The operations themselves aren't applied.
+
+Inconclusive means the evaluator can't say what Azure would.
+Some examples:
+- an ARM function it doesn't cover yet;
+- an alias with no known path;
+- values Azure would compare with an error;
+- a parameter with no value;
+- the related resources an AuditIfNotExists or DeployIfNotExists policy reads.
+Reason names what couldn't be evaluated.
+It never guesses.
+
+In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
+the same, and show the trace when they fail.
+They're added when Bylaw is imported and Pester
+5 or later is already loaded, as it is in a test file.
+An Inconclusive result fails each
+of them.
+
+## EXAMPLES
+
+### EXAMPLE 1
+```
+$policy = Build-Bylaw ./policies/storage-tls.bylaw.ps1 -PassThru
+Test-BylawCompliance -Policy $policy -Resource @{
+    type       = 'Microsoft.Storage/storageAccounts'
+    name       = 'st1'
+    properties = @{ minimumTlsVersion = 'TLS1_0' }
+}
+```
+
+### EXAMPLE 2
+```
+$nsg | Should -ViolatePolicy $policy
+```
+
+In a Pester test: passes when the policy finds the resource non-compliant, and otherwise
+fails, showing the trace.
+
+### EXAMPLE 3
+```
+Get-AzResource -ResourceGroupName rg -ExpandProperties | ConvertTo-Json -Depth 20 | ConvertFrom-Json |
+    Test-BylawCompliance -Policy ./out/storage-tls.json
+```
+
+Evaluates real resources, copied from Azure, against a compiled policy.
+
+## PARAMETERS
+
+### -Policy
+The policy: a Build-Bylaw -PassThru result, policy JSON as text, the path of a policy JSON
+file, or a hashtable.
+One policy.
+Use Where-Object to pick one from a build's results.
+
+```yaml
+Type: Object
+Parameter Sets: (All)
+Aliases:
+
+Required: True
+Position: 1
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Resource
+The example resource: a hashtable, an object such as ConvertFrom-Json gives, or JSON text.
+Resources can be piped.
+
+```yaml
+Type: Object
+Parameter Sets: (All)
+Aliases:
+
+Required: True
+Position: 2
+Default value: None
+Accept pipeline input: True (ByValue)
+Accept wildcard characters: False
+```
+
+### -Parameters
+The values an assignment would give the policy's parameters.
+A parameter not given takes
+its default value.
+
+```yaml
+Type: IDictionary
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -ResourceGroup
+The resource group, for resourceGroup(): a hashtable such as
+@{ name = 'rg'; location = 'westeurope'; tags = @{} }.
+
+```yaml
+Type: Object
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Subscription
+The subscription, for subscription(): a hashtable such as
+@{ subscriptionId = '...'; displayName = '...' }.
+
+```yaml
+Type: Object
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AliasCachePath
+The alias snapshot whose paths to read fields with, such as one Update-BylawAliasCache
+wrote, which has its paths beside it.
+Defaults to the bundled snapshot.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+
+### CommonParameters
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable.
+For more information, see about_CommonParameters (http://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+## OUTPUTS
+
+### Bylaw.ComplianceResult
+## NOTES
+
+## RELATED LINKS

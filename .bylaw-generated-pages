@@ -46,6 +46,7 @@ Resource
 ResourceGroupTag
 Tag
 Test-Bylaw
+Test-BylawCompliance
 Update-BylawAliasCache
 Update-BylawRoleCache
 When
