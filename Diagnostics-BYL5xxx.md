@@ -16,6 +16,7 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5011](#byl5011) | Error | The file wrote an error |
 | [BYL5012](#byl5012) | Error | The file could not be compiled |
 | [BYL5013](#byl5013) | Error | Param( at the start of a block |
+| [BYL5014](#byl5014) | Error | Arguments to a file run directly |
 | [BYL5020](#byl5020) | Error | Name used twice in the build |
 | [BYL5021](#byl5021) | Warning | File with no definitions |
 | [BYL5030](#byl5030) | Warning | Output file not produced by this build |
@@ -163,6 +164,22 @@ For example:
 ```powershell
 Effect (Param Effect)
 ```
+
+## BYL5014
+
+**Arguments to a file run directly** (error)
+
+Running a .bylaw.ps1 file builds it and returns its JSON (ADR-0062). A build passes a file no arguments, and nothing in Build-Bylaw or bylaw.json can give it any, so JSON built from the arguments couldn't be reproduced, and JSON built without them wouldn't be what was asked for. This includes a value entered when PowerShell prompted for a mandatory parameter of the file's param block.
+
+**To fix it:** Run the file without arguments. For a value that changes per environment, declare a policy Parameter, which each assignment sets.
+
+For example:
+
+```powershell
+Parameter AllowedLocations -Type Array -Default uksouth, ukwest
+```
+
+See [ADR-0062](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0062-running-a-file-builds-it.md).
 
 ## BYL5020
 

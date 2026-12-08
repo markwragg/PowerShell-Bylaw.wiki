@@ -20,6 +20,14 @@ block runs.
 Errors inside the block are recorded as diagnostics with file, line and keyword, and are
 reported together by Build-Bylaw.
 
+Running a .bylaw.ps1 file directly, such as ./storage.bylaw.ps1 or F5 in an editor, builds
+it (ADR-0062). The file's first Policy or Initiative builds the whole file as Build-Bylaw
+would, with the nearest bylaw.json, and returns one JSON string per policy and initiative,
+writing nothing. Errors throw the build's error. The checks that need the rest of the
+project are left out, as with Test-Bylaw -Partial. A build passes a file no arguments, so a
+run given any fails with BYL5014. A Policy at the prompt or in a Pester test collects as
+before.
+
 ## USED IN
 The top level of a .bylaw.ps1 file
 
@@ -37,6 +45,14 @@ Policy 'storage-deny-public-network-access' {
     Effect Deny
 }
 ```
+
+### Example 2
+```powershell
+./policies/storage-deny-public-network-access.bylaw.ps1
+```
+
+Builds the file and returns the JSON of each policy and initiative in it, without writing
+any files.
 
 ## PARAMETERS
 

@@ -18,6 +18,10 @@ Members are policies from the same build, by name, or other definitions by ID. M
 the build are checked against the compiled policies once every file has compiled
 (ADR-0034).
 
+Running a .bylaw.ps1 file directly builds it and returns its JSON, as for Policy
+(ADR-0062). Only that file is built, so a member by name from another file isn't checked
+until Build-Bylaw builds the project.
+
 ## USED IN
 The top level of a .bylaw.ps1 file
 
