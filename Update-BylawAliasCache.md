@@ -26,6 +26,12 @@ and Get-BylawAlias use in preference to the bundled snapshot.
 -OutputPath writes it
 elsewhere, such as beside your policies, for -AliasCachePath or aliasCache in bylaw.json.
 
+Beside it, it writes each alias's path in a resource's JSON, such as
+properties.minimumTlsVersion, to a file named as the cache is with .paths.json in place of
+.json: aliases.paths.json for aliases.json.
+Builds don't read it; evaluating a policy
+against an example resource does (ADR-0038).
+
 ## EXAMPLES
 
 ### EXAMPLE 1
@@ -96,7 +102,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-Return a summary object (path, type count, alias count).
+Return a summary object (path, paths file, type count, alias count).
 
 ```yaml
 Type: SwitchParameter
