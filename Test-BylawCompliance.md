@@ -8,8 +8,8 @@ complies.
 
 ```
 Test-BylawCompliance [-Policy] <Object> [-Resource] <Object[]> [-Parameters <IDictionary>]
- [-Related <Object[]>] [-ResourceGroup <Object>] [-Subscription <Object>] [-AliasCachePath <String>]
- [<CommonParameters>]
+ [-Related <Object[]>] [-ResourceGroup <Object>] [-Subscription <Object>] [-RequestContext <Object>]
+ [-AliasCachePath <String>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -42,11 +42,14 @@ For Audit, it reports the resource.
 For Modify and Append,
 Azure would remediate it.
 The operations themselves aren't applied.
+For DenyAction, Azure
+denies a request to delete the resource, and reports it as protected.
 
 Inconclusive means the evaluator can't say what Azure would.
 Some examples:
 - an ARM function it doesn't cover yet;
 - an alias with no known path;
+- requestContext() without -RequestContext;
 - values Azure would compare with an error;
 - a parameter with no value;
 - related resources it can't evaluate the existence condition on.
@@ -191,6 +194,29 @@ Accept wildcard characters: False
 ### -Subscription
 The subscription, for subscription(): a hashtable such as
 @{ subscriptionId = '...'; displayName = '...' }.
+
+```yaml
+Type: Object
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RequestContext
+The request, for requestContext(), which a policy reads to test who makes a request or
+from where, as Caller does (ADR-0044): a hashtable such as
+@{ identity = @{ idtyp = 'app'; appid = '\<application ID\>' }; clientIpAddress = '203.0.113.5' }.
+identity holds the claims of the caller's token, by their names.
+A claim the identity
+doesn't have is missing, as in a token without it: a policy that reads one without a
+contains() guard is Inconclusive, since Azure fails its evaluation, which denies.
+Without
+-RequestContext, a policy that reads requestContext() is Inconclusive.
 
 ```yaml
 Type: Object
