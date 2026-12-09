@@ -207,7 +207,11 @@ Accept wildcard characters: False
 ### -AliasCachePath
 The alias snapshot whose paths to read fields with, such as one Update-BylawAliasCache
 wrote, which has its paths beside it.
-Defaults to the bundled snapshot.
+Without it, the snapshot is the one a build uses:
+aliasCache in bylaw.json, then the alias cache at ~/.bylaw/aliases.json, then the bundled
+snapshot.
+bylaw.json is looked for above the .bylaw.ps1 file a Build-Bylaw result came from,
+or above a policy JSON file, and otherwise above the current folder.
 
 ```yaml
 Type: String
