@@ -1,7 +1,8 @@
 # New-BylawTest
 
 ## SYNOPSIS
-Writes behaviour tests for the policies in *.bylaw.ps1 files: a Pester file beside each one.
+Writes behaviour tests for the policies in *.bylaw.ps1 files, or a policy definition's JSON
+file: a Pester file beside each one.
 
 ## SYNTAX
 
@@ -17,6 +18,12 @@ storage-tls.bylaw.ps1.
 It's a start: rename the tests for what they mean, change the values
 to ones that matter to you, and add the cases that matter.
 
+It also writes tests for a policy definition written as JSON, given by its file's path, such
+as one from the portal or the Azure Landing Zones Library: storage-tls.json gets
+storage-tls.Tests.ps1, whose tests read the JSON file.
+A folder gives only its .bylaw.ps1
+files, as the JSON beside them is usually what they build.
+
 For each policy, it reads which fields the compiled rule reads, with values its conditions
 suggest, and evaluates example resources with Test-BylawCompliance to find:
 
@@ -31,8 +38,7 @@ it is.
 Where it can't find a case, such as a violation that needs more items in an array, it
 writes a test marked TODO, which fails until it is filled in.
 For a policy
-Test-BylawCompliance can't decide, such as one with a DenyAction effect, a comment says
-why.
+Test-BylawCompliance can't decide, such as one with a Manual effect, a comment says why.
 A parameter with no default is given a value to change, in $Parameters.
 
 A test file that exists is left as it is, and a warning says so: -Force replaces it.
@@ -61,6 +67,13 @@ Writes tests for every .bylaw.ps1 file in ./policies without them.
 
 ### EXAMPLE 3
 ```
+New-BylawTest ./definitions/deny-public-ip.json
+```
+
+Writes ./definitions/deny-public-ip.Tests.ps1, for the policy definition in the JSON file.
+
+### EXAMPLE 4
+```
 (New-BylawTest ./policies/storage-tls.bylaw.ps1 -PassThru).Text
 ```
 
@@ -69,8 +82,9 @@ Shows the tests without writing them.
 ## PARAMETERS
 
 ### -Path
-Source files or folders, as for Build-Bylaw.
-Defaults to the current folder.
+Source files or folders, as for Build-Bylaw, or a policy definition's JSON file.
+Defaults to
+the current folder.
 
 ```yaml
 Type: String[]
