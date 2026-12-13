@@ -182,7 +182,7 @@ Accept wildcard characters: False
 ```
 
 ### -Format
-The output format whose checks to make: PlainJson or Epac.
+The output format whose checks to make: PlainJson, Epac or Bicep.
 Defaults to format in bylaw.json,
 then to PlainJson.
 EPAC output has checks of its own (BYL4xxx).

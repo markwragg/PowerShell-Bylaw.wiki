@@ -17,6 +17,8 @@ Reported by Build-Bylaw itself: reading bylaw.json and its parameters, finding a
 | [BYL5012](#byl5012) | Error | The file could not be compiled |
 | [BYL5013](#byl5013) | Error | Param( at the start of a block |
 | [BYL5014](#byl5014) | Error | Arguments to a file run directly |
+| [BYL5015](#byl5015) | Error | Unknown Bicep target scope |
+| [BYL5016](#byl5016) | Error | No relative path for a Bicep module |
 | [BYL5020](#byl5020) | Error | Name used twice in the build |
 | [BYL5021](#byl5021) | Warning | File with no definitions |
 | [BYL5030](#byl5030) | Warning | Output file not produced by this build |
@@ -94,7 +96,7 @@ See [ADR-0035](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 format in bylaw.json isn't one of the output formats. It sets the format for every build that uses the settings file, as -Format does for one build (ADR-0011).
 
-**To fix it:** Set format to "PlainJson", the default, or "Epac", spelled as -Format spells it.
+**To fix it:** Set format to "PlainJson", the default, "Epac" or "Bicep", spelled as -Format spells it.
 
 For example:
 
@@ -180,6 +182,41 @@ Parameter AllowedLocations -Type Array -Default uksouth, ukwest
 ```
 
 See [ADR-0062](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0062-running-a-file-builds-it.md).
+
+## BYL5015
+
+**Unknown Bicep target scope** (error)
+
+targetScope in bylaw.json isn't a scope Bicep output can target. It sets targetScope in every .bicep file the build writes, as -TargetScope does for one build (ADR-0064). Bicep fixes a file's target scope when it compiles, so it can't be a parameter of the file.
+
+**To fix it:** Set targetScope to "managementGroup", the default, or "subscription", spelled as -TargetScope spells it.
+
+For example:
+
+```powershell
+{
+  "format": "Bicep",
+  "targetScope": "subscription"
+}
+```
+
+See [ADR-0064](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0064-bicep-output.md).
+
+## BYL5016
+
+**No relative path for a Bicep module** (error)
+
+A Bicep initiative deploys each of its policies from the build as a module, by the path from the initiative's file to the policy's (ADR-0064). Bicep takes only a relative path there, and there is none between two folders on different drives, such as -OutputPath on C: and -InitiativeOutputPath on D:. Nothing is written.
+
+**To fix it:** Put -OutputPath and -InitiativeOutputPath, or initiativeOutputPath in bylaw.json, on the same drive.
+
+For example:
+
+```powershell
+Build-Bylaw ./policies -OutputPath ./out/policies -InitiativeOutputPath ./out/initiatives -Format Bicep
+```
+
+See [ADR-0064](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0064-bicep-output.md).
 
 ## BYL5020
 

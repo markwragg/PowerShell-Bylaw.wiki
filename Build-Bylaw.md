@@ -7,9 +7,10 @@ Compiles *.bylaw.ps1 files to Azure Policy definition files.
 
 ```
 Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>]
- [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-SettingsPath <String>] [-AliasCachePath <String>]
- [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors] [-Restricted]
- [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-DefinitionScope <String>] [-Format <String>] [-TargetScope <String>] [-PassThru] [-SettingsPath <String>]
+ [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+ [-WarningsAsErrors] [-Restricted] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -162,6 +163,28 @@ The policy is
   requires, such as an effect parameter (ADR-0023).
 Set "format": "Epac" in bylaw.json
   to use it for every build of an EPAC project.
+  Bicep writes .bicep files that deploy the plain JSON definitions, one resource each, with
+  an initiative deploying its policies from the build as modules (ADR-0064).
+Deploy them
+  with az deployment mg create, or New-AzManagementGroupDeployment.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TargetScope
+The scope Bicep files target: managementGroup, the default, or subscription.
+Defaults to
+targetScope in bylaw.json.
+Other formats ignore it.
 
 ```yaml
 Type: String
@@ -177,7 +200,10 @@ Accept wildcard characters: False
 
 ### -PassThru
 Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-OutputFile, Json, Warnings, Information and Suppressed.
+OutputFile, Json, Text, Warnings, Information and Suppressed.
+Json is the definition as
+JSON, in every format, so Test-BylawCompliance can test it; Text is what its file holds,
+which is the same but for Bicep.
 Warnings and Information are
 diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
 suppression hid, with its Reason; each prints as the line the console shows.
