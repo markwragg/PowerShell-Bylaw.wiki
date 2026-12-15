@@ -286,9 +286,10 @@ Accept wildcard characters: False
 ```
 
 ### -ThrottleLimit
-How many files to compile at once, each in its own fresh runspace.
-Defaults to the number
-of processors, at most 16.
+How many files to compile at once, each in its own fresh runspace, in this process.
+Without
+it, half the number of processors at once, at most 4, and a build of 40 or more files
+compiles in separate PowerShell processes, which use more of the processors (ADR-0066).
 Use 1 to compile one file at a time.
 Output is the same either way.
 
