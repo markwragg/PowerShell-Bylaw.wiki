@@ -1,14 +1,15 @@
 # Test-Bylaw
 
 ## SYNOPSIS
-Checks *.bylaw.ps1 files without building them, and returns every diagnostic as an object.
+Checks *.bylaw.ps1 files, or Azure Policy JSON, without building them, and returns every
+diagnostic as an object.
 
 ## SYNTAX
 
 ```
-Test-Bylaw [[-Path] <String[]>] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed]
- [-Format <String>] [-DefinitionScope <String>] [-SettingsPath <String>] [-AliasCachePath <String>]
- [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+Test-Bylaw [[-Path] <String[]>] [-IncludeJson] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors]
+ [-IncludeSuppressed] [-Format <String>] [-DefinitionScope <String>] [-SettingsPath <String>]
+ [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
  [<CommonParameters>]
 ```
 
@@ -27,6 +28,19 @@ Use -Quiet to ask only whether a build would succeed.
 Checking a file runs it, as building it does: .bylaw.ps1 files are PowerShell scripts and
 run with your permissions.
 To check files you don't control, use -Restricted (ADR-0047).
+
+It checks policy and initiative definitions in JSON too, in the EPAC format or as plain JSON:
+a .json or .jsonc file named in -Path, or, with -IncludeJson, each one in a folder (ADR-0067).
+Each is converted as ConvertTo-Bylaw converts it, proved to compile back to the same
+definition, and checked with the .bylaw.ps1 files by the same checks, so an initiative's
+members can be policies in either.
+Nothing is written beside them.
+A diagnostic about a JSON
+definition has its file, but no line or column, since the checks read the converted file,
+and names fields and parameters as Bylaw writes them.
+One that can't be converted is
+reported with its BYL6xxx code, as ConvertTo-Bylaw reports it, and isn't checked further.
+JSON doesn't run, so checking it is safe without -Restricted.
 
 Each object has Severity (Error, Warning or Information), Code, Message, File, Line, Column,
 Keyword, HelpUri, Suppressed and SuppressionReason.
@@ -63,6 +77,20 @@ members and partner policies it can't see.
 
 ### EXAMPLE 4
 ```
+Test-Bylaw -Path ./Definitions/policyDefinitions -IncludeJson
+```
+
+Checks an EPAC repository's policy definitions, in JSON, by the checks Bylaw makes.
+
+### EXAMPLE 5
+```
+Test-Bylaw -Path ./storage-tls.json, ./policies
+```
+
+Checks a JSON definition together with a folder of .bylaw.ps1 files.
+
+### EXAMPLE 6
+```
 Test-Bylaw ./policies | ForEach-Object {
     $level = @{ Error = 'error'; Warning = 'warning'; Information = 'notice' }[$_.Severity]
     "::$level file=$($_.File),line=$($_.Line),col=$($_.Column)::$($_.Code) $($_.Message)"
@@ -76,6 +104,10 @@ Annotates a GitHub pull request with each problem, in a workflow step.
 ### -Path
 Source files or folders.
 Defaults to the current folder.
+Folders are searched for
+*.bylaw.ps1 files, and, with -IncludeJson, for *.json and *.jsonc files too.
+A .json or .jsonc
+file named here is checked as a JSON definition.
 
 ```yaml
 Type: String[]
@@ -86,6 +118,28 @@ Required: False
 Position: 1
 Default value: .
 Accept pipeline input: True (ByPropertyName, ByValue)
+Accept wildcard characters: False
+```
+
+### -IncludeJson
+Also searches the folders in -Path for policy and initiative definitions in JSON, *.json and
+*.jsonc apart from bylaw.json, and checks them (ADR-0067).
+A file found that is only part of
+a definition, such as Community-Policy's azurepolicy.rules.json, or an ARM deployment
+template, is skipped, as ConvertTo-Bylaw skips it.
+Any other JSON that isn't a definition is
+reported as BYL6001, so point it at the folders of definitions, not at a build's output
+beside its .bylaw.ps1 files, whose policies would be checked twice.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
@@ -184,7 +238,7 @@ Accept wildcard characters: False
 ### -Format
 The output format whose checks to make: PlainJson, Epac or Bicep.
 Defaults to format in bylaw.json,
-then to PlainJson.
+then to Epac when every JSON definition checked is in the EPAC format, then to PlainJson.
 EPAC output has checks of its own (BYL4xxx).
 
 ```yaml
@@ -202,7 +256,8 @@ Accept wildcard characters: False
 ### -DefinitionScope
 The scope the build's policies are deployed at, as for Build-Bylaw.
 Defaults to
-definitionScope in bylaw.json.
+definitionScope in bylaw.json, then, for JSON whose initiatives' members are scoped by a token
+your deployment replaces, such as {policyLocationResourceId}, to that token (BYL6017).
 
 ```yaml
 Type: String
