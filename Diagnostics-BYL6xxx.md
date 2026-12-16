@@ -22,6 +22,7 @@ Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw
 | [BYL6016](#byl6016) | Warning | Display name taken from -Name |
 | [BYL6017](#byl6017) | Warning | Members scoped by a token |
 | [BYL6018](#byl6018) | Warning | Split into a policy for each type |
+| [BYL6019](#byl6019) | Information | EPAC input completed as the EPAC build writes it |
 
 ## BYL6001
 
@@ -258,3 +259,13 @@ For example:
 ```
 
 See [ADR-0068](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0068-splitting-related-type-expressions.md).
+
+## BYL6019
+
+**EPAC input completed as the EPAC build writes it** (information)
+
+The EPAC definition leaves out something Bylaw's EPAC build always writes (ADR-0023): a parameter's display name, which EPAC's schema requires, the effect parameter's display name, Effect, and description, or an effect parameter for a literal effect, whose default is that effect. The converted file builds with them, so the proof compared the input with them added, only where the input has none, and the message lists what was added. The rule is the same; the EPAC file Build-Bylaw writes has these values where the input didn't.
+
+**To fix it:** Nothing is needed. To keep your own text, set DisplayName or Description on the parameter in the converted file. For a literal effect, the generated parameter's default is the effect, so the policy behaves as written unless an assignment overrides it.
+
+See [ADR-0023](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0023-epac-schema-conformance.md).

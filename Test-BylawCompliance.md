@@ -26,6 +26,10 @@ It returns one result for each resource:
   decided.
 - Effect: the policy's effect, with its parameter's value.
 - Reason: why the result is what it is.
+- Summary: the policy rule in plain English, as an outline of its if and then its effect,
+  with the value used for each parameter it reads.
+It describes the rule, not the
+  resource: the trace says what each condition read.
 - Trace: each condition, with where it is in the rule, the value it read and its result.
 - Remediated: for a Modify or Append policy that acts on the resource, a copy of it with the
   operations applied, as Azure would change the request (ADR-0069).
