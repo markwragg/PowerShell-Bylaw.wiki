@@ -27,6 +27,14 @@ It returns one result for each resource:
 - Effect: the policy's effect, with its parameter's value.
 - Reason: why the result is what it is.
 - Trace: each condition, with where it is in the rule, the value it read and its result.
+- Remediated: for a Modify or Append policy that acts on the resource, a copy of it with the
+  operations applied, as Azure would change the request (ADR-0069).
+$null otherwise, and
+  when an operation is Unknown or Denied.
+- Operations: each operation of a Modify or Append policy that acts, with where it is in the
+  rule, the value it resolved to, and its state: Applied, Skipped (its condition is false,
+  or the field already has the value), Denied (Append on a field with another value, which
+  Azure rejects) or Unknown, with a reason.
 
 Whether a policy applies follows Azure's rules.
 For AuditIfNotExists and DeployIfNotExists,
@@ -40,8 +48,11 @@ For Deny, Azure denies the request
 that would make the resource so.
 For Audit, it reports the resource.
 For Modify and Append,
-Azure would remediate it.
-The operations themselves aren't applied.
+Azure would remediate it, and Remediated shows the result: test it against the same policy
+with Should -BeRemediatedBy.
+Values and conditions are read from the resource as it was.
+Cases Microsoft Learn doesn't document, such as add on a field that has another value, are
+Unknown until a sandbox run records what Azure does.
 For DenyAction, Azure
 denies a request to delete the resource, and reports it as protected.
 
@@ -58,6 +69,8 @@ It never guesses.
 
 In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
 the same, and show the trace when they fail.
+Should -BeRemediatedBy passes when the
+resource violates a Modify or Append policy and its remediated copy complies with it.
 They're added when Bylaw is imported and Pester
 5 or later is already loaded, as it is in a test file.
 An Inconclusive result fails each
