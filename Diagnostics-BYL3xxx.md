@@ -124,6 +124,7 @@ Reported after a file has run and its fields have been resolved: checks of names
 | [BYL3174](#byl3174) | Error | -BeInRange parameter that isn't a String |
 | [BYL3175](#byl3175) | Warning | Ordering a Boolean, Array or Object field |
 | [BYL3176](#byl3176) | Warning | Whole Array or Object compared as one value |
+| [BYL3177](#byl3177) | Error | Constant -Condition |
 
 ## BYL3001
 
@@ -1541,6 +1542,22 @@ Each networkAcls.ipRules[*] {
 ```
 
 See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0053-diagnostics-from-linter-rules.md).
+
+## BYL3177
+
+**Constant -Condition** (error)
+
+A Modify operation's -Condition reads neither parameters() nor requestContext(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn't say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.
+
+**To fix it:** Read a parameter, or the request, in the condition, as a condition on the API version does. If the operation should always apply, remove the condition. If it should never apply, remove the operation.
+
+For example:
+
+```powershell
+Field minimumTlsVersion | AddOrReplace 'TLS1_2' -Condition (Arm "[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]")
+```
+
+See [ADR-0069](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0069-simulating-modify-and-append.md).
 
 ## Retired codes
 
