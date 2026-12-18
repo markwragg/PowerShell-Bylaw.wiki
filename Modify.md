@@ -48,7 +48,7 @@ Accept pipeline input: false
 
 ### -ConflictEffect
 What happens when another policy modifies the same field, or the field can't be
-modified: Audit, Deny (Azure's default) or Disabled.
+modified: Audit or Deny (Azure's default). Azure refuses Disabled.
 
 ```yaml
 Type: String

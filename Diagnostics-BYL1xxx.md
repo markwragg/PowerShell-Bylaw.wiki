@@ -414,7 +414,7 @@ See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 Modify's -ConflictEffect says what happens when two Modify policies change the same field. Azure accepts Audit, Deny and Disabled.
 
-**To fix it:** Use -ConflictEffect Audit, Deny or Disabled.
+**To fix it:** Use -ConflictEffect Audit or Deny. Azure refuses a definition with Disabled.
 
 See [ADR-0024](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/0024-modify-effect.md).
 
