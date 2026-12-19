@@ -48,8 +48,10 @@ Line and Column start at 1, and are 0
 when not known; Column is where the keyword's call starts.
 File is empty for a problem with
 the command's input, such as -DefinitionScope.
-Each prints as the line the console shows
-for it.
+At the console they print as a table for each
+file, under its path from the current folder, and ToString() gives the line the console
+shows for each.
+Format-List shows every property.
 
 ## EXAMPLES
 
@@ -84,12 +86,20 @@ Checks an EPAC repository's policy definitions, in JSON, by the checks Bylaw mak
 
 ### EXAMPLE 5
 ```
+Get-ChildItem ./policies -Filter *.json | Test-Bylaw
+```
+
+Checks the JSON definitions in a folder, given by the pipeline, and prints the problems under
+each file's name.
+
+### EXAMPLE 6
+```
 Test-Bylaw -Path ./storage-tls.json, ./policies
 ```
 
 Checks a JSON definition together with a folder of .bylaw.ps1 files.
 
-### EXAMPLE 6
+### EXAMPLE 7
 ```
 Test-Bylaw ./policies | ForEach-Object {
     $level = @{ Error = 'error'; Warning = 'warning'; Information = 'notice' }[$_.Severity]
