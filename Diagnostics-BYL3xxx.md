@@ -1547,7 +1547,7 @@ See [ADR-0053](https://github.com/markwragg/PowerShell-Bylaw/blob/main/docs/adr/
 
 **Constant -Condition** (error)
 
-A Modify operation's -Condition reads neither parameters() nor requestContext(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn't say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.
+A Modify operation's -Condition reads none of parameters(), requestContext(), policy() or utcNow(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn't say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.
 
 **To fix it:** Read a parameter, or the request, in the condition, as a condition on the API version does. If the operation should always apply, remove the condition. If it should never apply, remove the operation.
 

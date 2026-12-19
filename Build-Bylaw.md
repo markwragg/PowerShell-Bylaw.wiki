@@ -117,6 +117,8 @@ Accept wildcard characters: False
 Folder for initiatives.
 Defaults to initiativeOutputPath in bylaw.json, then to -OutputPath.
 For EPAC, use its policySetDefinitions folder (ADR-0035).
+With -Restricted, the setting has
+to be under the project root; this parameter can be anywhere.
 
 ```yaml
 Type: String
@@ -332,8 +334,10 @@ checked before any of it runs, and one that uses anything else, such as a loop, 
 another command, fails with BYL1068 at its line and doesn't run.
 Keywords read template files
 only from under the project root: the folder holding bylaw.json, or the folder being built.
-"restricted": true in bylaw.json does the same for every build, and nothing in a file or in
-bylaw.json turns it off.
+An initiativeOutputPath in bylaw.json has to be under it too (BYL5041), where -OutputPath
+and -InitiativeOutputPath are yours to choose.
+"restricted": true in bylaw.json does the
+same for every build, and nothing in a file or in bylaw.json turns it off.
 
 ```yaml
 Type: SwitchParameter
